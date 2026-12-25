@@ -1,0 +1,64 @@
+{% extends "base_yonetici.html" %}
+{% block baslik %}Uyarılar{% endblock %}
+{% set TUR = {'sure_asimi':'Süre aşımı','supheli_qr':'Şüpheli kayıt','yorgunluk':'Yorgunluk','fazla_mesai':'Fazla mesai'} %}
+{% block icerik %}
+<div><a href="{{ url_for('yonetici.ana') }}">← Ana ekran</a><h1>Uyarılar ve inceleme</h1>
+<div class="alt-yazi">Mola Denetçisi ajanı uzun mola, şüpheli QR / konum / cihaz, yorgunluk ve fazla mesaiyi işaretler. Hatalı kaydı elle düzeltebilir, itirazları yanıtlayabilirsin.</div></div>
+<div class="satir">
+  <section class="genis" style="display:flex;flex-direction:column;gap:16px">
+    <div class="kart">
+      <h2>Açık uyarılar ({{ acik|length }})</h2>
+      {% for u in acik %}
+        <div class="liste-satir">
+          <div style="font-size:14px;line-height:1.4"><span class="cip {{ 'inceleme' if u.seviye == 'inceleme' else 'uyari' }}" style="font-size:12px">{{ TUR.get(u.tur, u.tur) }}</span> {{ u.mesaj }}<div class="alt-yazi">{{ u.zaman[5:16] }}</div></div>
+          <form method="post" action="{{ url_for('yonetici.uyari_coz', uid=u.id) }}"><button class="btn kucuk">İncelendi</button></form>
+        </div>
+      {% else %}<div class="alt-yazi">Açık uyarı yok.</div>{% endfor %}
+    </div>
+    <div class="kart">
+      <h2>Şüpheli kayıtlar · elle düzeltme</h2>
+      <div class="tablo-kutu"><table class="t">
+        <thead><tr><th style="width:22%">Çalışan</th><th style="width:16%">Zaman</th><th style="width:30%">Sebep</th><th style="width:12%">Durum</th><th style="width:20%">İşlem</th></tr></thead>
+        <tbody>
+        {% for h in supheli %}<tr>
+          <th scope="row">{{ h.ad }} {{ h.soyad }}<div class="alt-yazi" style="font-weight:400">{{ h.tur }}</div></th>
+          <td>{{ h.zaman[5:16] }}</td><td style="font-size:13px">{{ h.notlar }}</td>
+          <td><span class="cip {{ h.durum }}">{{ {'inceleme':'İnceleme','reddedildi':'Reddedildi','normal':'Normal'}[h.durum] }}</span></td>
+          <td>{% if h.durum == 'inceleme' %}<div style="display:flex;gap:6px">
+            <form method="post" action="{{ url_for('yonetici.kayit_karar', hid=h.id, karar='onay') }}"><button class="btn kucuk">Geçerli say</button></form>
+            <form method="post" action="{{ url_for('yonetici.kayit_karar', hid=h.id, karar='red') }}"><button class="btn kirmizi kucuk">Reddet</button></form></div>{% endif %}</td>
+        </tr>{% else %}<tr><td colspan="5" class="alt-yazi">Şüpheli kayıt yok.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+    <div class="kart">
+      <h2>Denetim günlüğü</h2>
+      <div class="alt-yazi" style="margin-bottom:8px">Tüm karar ve işlemler buraya yazılır (KVKK ve şeffaflık).</div>
+      {% for d in denetim %}<div style="font-size:13px;padding:6px 0;border-top:1px solid var(--cizgi2)"><span class="alt-yazi">{{ d.zaman[5:16] }}</span> · <b>{{ d.aktor }}</b> · {{ d.eylem }} · <span class="alt-yazi">{{ d.detay }}</span></div>{% endfor %}
+    </div>
+  </section>
+  <section class="dar">
+    <div class="kart">
+      <h2>İtirazlar</h2>
+      {% for i in itirazlar %}
+        <div style="padding:10px 0;border-top:1px solid var(--cizgi2);font-size:14px">
+          <b>{{ i.ad }} {{ i.soyad[0] }}.</b> · {{ i.konu }} <span class="cip {{ 'beklemede' if i.durum == 'acik' else ('onaylandi' if i.durum == 'kabul' else 'reddedildi') }}" style="font-size:11px">{{ {'acik':'Açık','kabul':'Kabul','red':'Red'}[i.durum] }}</span>
+          <div style="color:var(--yazi2);margin-top:4px">{{ i.mesaj }}</div>
+          {% if i.durum == 'acik' %}<form method="post" style="margin-top:8px" class="form-izgara">
+            <input name="yanit" placeholder="Yanıtın (isteğe bağlı)">
+            <div class="btn-grup"><button class="btn ana kucuk" formaction="{{ url_for('yonetici.itiraz_karar', iid=i.id, karar='kabul') }}">Kabul et</button>
+            <button class="btn kirmizi kucuk" formaction="{{ url_for('yonetici.itiraz_karar', iid=i.id, karar='red') }}">Reddet</button></div></form>
+          {% elif i.yanit %}<div class="alt-yazi" style="margin-top:4px">Yanıt: {{ i.yanit }}</div>{% endif %}
+        </div>
+      {% else %}<div class="alt-yazi">İtiraz yok. Çalışanlar "Kayıtlarım" ekranından itiraz edebilir.</div>{% endfor %}
+    </div>
+    <div class="kart">
+      <h2>Son bildirimler</h2>
+      {% for b in bildirimler %}<div style="font-size:13px;padding:7px 0;border-top:1px solid var(--cizgi2)"><span class="alt-yazi">{{ b.zaman[11:16] }}</span> · {% if b.link %}<a href="{{ b.link }}">{{ b.mesaj }}</a>{% else %}{{ b.mesaj }}{% endif %}</div>{% else %}<div class="alt-yazi">Bildirim yok.</div>{% endfor %}
+    </div>
+    <div class="kart">
+      <h2>Geçmiş uyarılar</h2>
+      {% for u in gecmis[:10] %}<div style="font-size:13px;padding:6px 0;border-top:1px solid var(--cizgi2);color:var(--yazi2)"><span class="alt-yazi">{{ u.zaman[5:10] }}</span> · {{ u.mesaj }}</div>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

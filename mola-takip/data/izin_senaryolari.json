@@ -1,0 +1,375 @@
+{
+ "aciklama": "Kör test senaryoları. Yönetici bu senaryoları ajan önerisini GÖRMEDEN değerlendirir; sonra kararları kural motorunun kararıyla karşılaştırılır. Senaryolar gerçek kayıtlardan değil, örnek olarak hazırlanmıştır; ekip gerçek şube durumlarından yeni senaryolar ekleyebilir.",
+ "senaryolar": [
+  {
+   "id": 1,
+   "tur": "saatlik",
+   "ozet": "Çarşamba 16:00–18:00, 2 saatlik izin · Kasa",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 8 kişi kalıyor; beklenen yoğunluk: rahat.",
+    "İzin bankası: 4 saat (talep 2 saat).",
+    "Çalışanın yazdığı gerekçe: Çocuğunun okul toplantısı.",
+    "Kasada en az 2 kişi kalmalı; bu saatte kasada 3 kişi kalıyor."
+   ],
+   "sure_saat": 2,
+   "banka_saat": 4,
+   "en_kotu_seviye": "yesil",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 2,
+   "tur": "saatlik",
+   "ozet": "Çarşamba 09:00–11:00, 2 saatlik izin · Depo",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 8 kişi kalıyor; beklenen yoğunluk: rahat.",
+    "İzin bankası: 1 saat (talep 2 saat).",
+    "Çalışanın yazdığı gerekçe: Çocuğunun okul toplantısı."
+   ],
+   "sure_saat": 2,
+   "banka_saat": 1,
+   "en_kotu_seviye": "yesil",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 3,
+   "tur": "saatlik",
+   "ozet": "Perşembe 10:00–12:00, 2 saatlik izin · Reyon",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 4 kişi kalıyor; beklenen yoğunluk: normal.",
+    "İzin bankası: 5 saat (talep 2 saat).",
+    "Çalışanın yazdığı gerekçe: Doktor randevusu."
+   ],
+   "sure_saat": 2,
+   "banka_saat": 5,
+   "en_kotu_seviye": "sari",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 4,
+   "tur": "saatlik",
+   "ozet": "Pazar 10:00–13:00, 3 saatlik izin · Depo",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 6 kişi kalıyor; beklenen yoğunluk: normal.",
+    "İzin bankası: 2 saat (talep 3 saat).",
+    "Çalışanın yazdığı gerekçe: Aile ziyareti."
+   ],
+   "sure_saat": 3,
+   "banka_saat": 2,
+   "en_kotu_seviye": "sari",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 5,
+   "tur": "saatlik",
+   "ozet": "Pazartesi 12:00–13:00, 1 saatlik izin · Kasa",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 4 kişi kalıyor; beklenen yoğunluk: yoğun.",
+    "İzin bankası: 6 saat (talep 1 saat).",
+    "Çalışanın yazdığı gerekçe: Aile ziyareti.",
+    "Kasada en az 2 kişi kalmalı; bu saatte kasada 2 kişi kalıyor."
+   ],
+   "sure_saat": 1,
+   "banka_saat": 6,
+   "en_kotu_seviye": "kirmizi",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 6,
+   "tur": "saatlik",
+   "ozet": "Salı 12:00–14:00, 2 saatlik izin · Depo",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 3 kişi kalıyor; beklenen yoğunluk: yoğun.",
+    "İzin bankası: 3 saat (talep 2 saat).",
+    "Çalışanın yazdığı gerekçe: Çocuğunun okul toplantısı."
+   ],
+   "sure_saat": 2,
+   "banka_saat": 3,
+   "en_kotu_seviye": "kirmizi",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 7,
+   "tur": "saatlik",
+   "ozet": "Cuma 13:00–16:00, 3 saatlik izin · Depo",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 7 kişi kalıyor; beklenen yoğunluk: rahat.",
+    "İzin bankası: 6 saat (talep 3 saat).",
+    "Çalışanın yazdığı gerekçe: Doktor randevusu."
+   ],
+   "sure_saat": 3,
+   "banka_saat": 6,
+   "en_kotu_seviye": "yesil",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 8,
+   "tur": "saatlik",
+   "ozet": "Cuma 17:00–18:00, 1 saatlik izin · Kasa",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 6 kişi kalıyor; beklenen yoğunluk: normal.",
+    "İzin bankası: 4 saat (talep 1 saat).",
+    "Çalışanın yazdığı gerekçe: Kargo teslimi.",
+    "Kasada en az 2 kişi kalmalı; bu saatte kasada 3 kişi kalıyor."
+   ],
+   "sure_saat": 1,
+   "banka_saat": 4,
+   "en_kotu_seviye": "sari",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 9,
+   "tur": "saatlik",
+   "ozet": "Perşembe 17:00–18:00, 1 saatlik izin · Depo",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 7 kişi kalıyor; beklenen yoğunluk: rahat.",
+    "İzin bankası: 0 saat (talep 1 saat).",
+    "Çalışanın yazdığı gerekçe: Banka işi."
+   ],
+   "sure_saat": 1,
+   "banka_saat": 0,
+   "en_kotu_seviye": "yesil",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 10,
+   "tur": "saatlik",
+   "ozet": "Cumartesi 10:00–14:00, 4 saatlik izin · Kasa",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 5 kişi kalıyor; beklenen yoğunluk: normal.",
+    "İzin bankası: 6 saat (talep 4 saat).",
+    "Çalışanın yazdığı gerekçe: Kargo teslimi.",
+    "Kasada en az 2 kişi kalmalı; bu saatte kasada 3 kişi kalıyor."
+   ],
+   "sure_saat": 4,
+   "banka_saat": 6,
+   "en_kotu_seviye": "sari",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 11,
+   "tur": "saatlik",
+   "ozet": "Cumartesi 18:00–19:00, 1 saatlik izin · Reyon",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 3 kişi kalıyor; beklenen yoğunluk: yoğun.",
+    "İzin bankası: 5 saat (talep 1 saat).",
+    "Çalışanın yazdığı gerekçe: Aile ziyareti."
+   ],
+   "sure_saat": 1,
+   "banka_saat": 5,
+   "en_kotu_seviye": "kirmizi",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 12,
+   "tur": "saatlik",
+   "ozet": "Salı 11:00–14:00, 3 saatlik izin · Reyon",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 7 kişi kalıyor; beklenen yoğunluk: rahat.",
+    "İzin bankası: 3 saat (talep 3 saat).",
+    "Çalışanın yazdığı gerekçe: Çocuğunun okul toplantısı."
+   ],
+   "sure_saat": 3,
+   "banka_saat": 3,
+   "en_kotu_seviye": "yesil",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 13,
+   "tur": "saatlik",
+   "ozet": "Pazar 19:00–20:00, 1 saatlik izin · Depo",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 5 kişi kalıyor; beklenen yoğunluk: normal.",
+    "İzin bankası: 1 saat (talep 1 saat).",
+    "Çalışanın yazdığı gerekçe: Belirtilmedi."
+   ],
+   "sure_saat": 1,
+   "banka_saat": 1,
+   "en_kotu_seviye": "sari",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 14,
+   "tur": "saatlik",
+   "ozet": "Cuma 10:00–12:00, 2 saatlik izin · Reyon",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 6 kişi kalıyor; beklenen yoğunluk: rahat.",
+    "İzin bankası: 2 saat (talep 2 saat).",
+    "Çalışanın yazdığı gerekçe: Çocuğunun okul toplantısı."
+   ],
+   "sure_saat": 2,
+   "banka_saat": 2,
+   "en_kotu_seviye": "yesil",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 15,
+   "tur": "saatlik",
+   "ozet": "Pazartesi 18:00–20:00, 2 saatlik izin · Depo",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 4 kişi kalıyor; beklenen yoğunluk: yoğun.",
+    "İzin bankası: 8 saat (talep 2 saat).",
+    "Çalışanın yazdığı gerekçe: Resmi daire işlemi."
+   ],
+   "sure_saat": 2,
+   "banka_saat": 8,
+   "en_kotu_seviye": "kirmizi",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 16,
+   "tur": "saatlik",
+   "ozet": "Cumartesi 15:00–17:00, 2 saatlik izin · Reyon",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 5 kişi kalıyor; beklenen yoğunluk: normal.",
+    "İzin bankası: 3 saat (talep 2 saat).",
+    "Çalışanın yazdığı gerekçe: Banka işi."
+   ],
+   "sure_saat": 2,
+   "banka_saat": 3,
+   "en_kotu_seviye": "sari",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 17,
+   "tur": "gunluk",
+   "ozet": "Cuma tam gün yıllık izin · Kasa",
+   "detay": [
+    "O gün sen olmadan en yoğun saatte beklenen durum: rahat.",
+    "Kalan yıllık izin: 0 gün.",
+    "Çalışanın yazdığı gerekçe: Belirtilmedi.",
+    "Talep 5 gün önceden yapıldı."
+   ],
+   "sure_saat": 0,
+   "banka_saat": 0,
+   "en_kotu_seviye": "yesil",
+   "vardiya_icinde": true,
+   "yillik_kalan": 0
+  },
+  {
+   "id": 18,
+   "tur": "gunluk",
+   "ozet": "Pazartesi tam gün yıllık izin · Kasa",
+   "detay": [
+    "O gün sen olmadan en yoğun saatte beklenen durum: normal.",
+    "Kalan yıllık izin: 8 gün.",
+    "Çalışanın yazdığı gerekçe: Banka işi.",
+    "Talep 5 gün önceden yapıldı."
+   ],
+   "sure_saat": 0,
+   "banka_saat": 0,
+   "en_kotu_seviye": "sari",
+   "vardiya_icinde": true,
+   "yillik_kalan": 8
+  },
+  {
+   "id": 19,
+   "tur": "gunluk",
+   "ozet": "Cumartesi tam gün yıllık izin · Kasa",
+   "detay": [
+    "O gün sen olmadan en yoğun saatte beklenen durum: yoğun.",
+    "Kalan yıllık izin: 12 gün.",
+    "Çalışanın yazdığı gerekçe: Aile ziyareti.",
+    "Talep 5 gün önceden yapıldı."
+   ],
+   "sure_saat": 0,
+   "banka_saat": 0,
+   "en_kotu_seviye": "kirmizi",
+   "vardiya_icinde": true,
+   "yillik_kalan": 12
+  },
+  {
+   "id": 20,
+   "tur": "gunluk",
+   "ozet": "Pazar tam gün yıllık izin · Reyon",
+   "detay": [
+    "O gün sen olmadan en yoğun saatte beklenen durum: normal.",
+    "Kalan yıllık izin: 0 gün.",
+    "Çalışanın yazdığı gerekçe: Banka işi.",
+    "Talep 5 gün önceden yapıldı."
+   ],
+   "sure_saat": 0,
+   "banka_saat": 0,
+   "en_kotu_seviye": "sari",
+   "vardiya_icinde": true,
+   "yillik_kalan": 0
+  },
+  {
+   "id": 21,
+   "tur": "gunluk",
+   "ozet": "Perşembe tam gün yıllık izin · Reyon",
+   "detay": [
+    "O gün sen olmadan en yoğun saatte beklenen durum: rahat.",
+    "Kalan yıllık izin: 8 gün.",
+    "Çalışanın yazdığı gerekçe: Banka işi.",
+    "Talep 5 gün önceden yapıldı."
+   ],
+   "sure_saat": 0,
+   "banka_saat": 0,
+   "en_kotu_seviye": "yesil",
+   "vardiya_icinde": true,
+   "yillik_kalan": 8
+  },
+  {
+   "id": 22,
+   "tur": "hastalik",
+   "ozet": "Bugün sabah hastalık bildirimi · Reyon",
+   "detay": [
+    "Çalışan vardiyaya 1 saat kala ateşi olduğunu bildirdi.",
+    "Rapor sonradan getirilecek.",
+    "Boşalan vardiya için 2 kişi uygun görünüyor."
+   ],
+   "sure_saat": 0,
+   "banka_saat": 0,
+   "en_kotu_seviye": "sari",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 23,
+   "tur": "saatlik",
+   "ozet": "Perşembe 14:00–16:00, 2 saatlik izin · Depo",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 7 kişi kalıyor; beklenen yoğunluk: rahat.",
+    "İzin bankası: 5 saat (talep 2 saat).",
+    "Çalışanın yazdığı gerekçe: Kişisel."
+   ],
+   "sure_saat": 2,
+   "banka_saat": 5,
+   "en_kotu_seviye": "yesil",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  },
+  {
+   "id": 24,
+   "tur": "saatlik",
+   "ozet": "Salı 11:00–14:00, 3 saatlik izin · Kasa",
+   "detay": [
+    "Sen olmadan o saatlerde şubede 4 kişi kalıyor; beklenen yoğunluk: normal.",
+    "İzin bankası: 5 saat (talep 3 saat).",
+    "Çalışanın yazdığı gerekçe: Doktor randevusu.",
+    "Kasada en az 2 kişi kalmalı; bu saatte kasada 3 kişi kalıyor."
+   ],
+   "sure_saat": 3,
+   "banka_saat": 5,
+   "en_kotu_seviye": "sari",
+   "vardiya_icinde": true,
+   "yillik_kalan": 10
+  }
+ ]
+}

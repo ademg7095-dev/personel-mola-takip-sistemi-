@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kurulum · Mola Takip</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<link rel="icon" href="{{ url_for('static', filename='img/ikon.svg') }}">
+</head>
+<body>
+<div class="giris-kap">
+<div class="giris-kutu">
+  <section class="giris-tanit">
+    <div style="display:flex;align-items:center;gap:12px"><div class="logo-k" style="background:#fff;color:#1D4ED8">MT</div><b style="font-size:22px">Mola Takip Sistemine hoş geldin</b></div>
+    <p>Bu ilk açılış. Sistemi kullanmaya başlamadan önce yönetici hesabını oluştur. Bu kullanıcı adı ve şifreyle yönetici paneline gireceksin.</p>
+    <p>Demo verisi hazır: 2 şube, 22 çalışan ve 3 haftalık geçmiş kayıt. Çalışanlar çalışan numarası ve yöneticinin verdiği tek kullanımlık ilk giriş koduyla girer, ilk girişte kendi PIN'lerini belirler. Kodlar kurulumdan sonra <b style="color:#fff">Personel</b> sayfasında.</p>
+  </section>
+  <form class="kart form-izgara" method="post">
+    <h2 style="margin:0">Yönetici hesabı oluştur</h2>
+    {% if hata %}<div class="not-kutu kirmizi">{{ hata }}</div>{% endif %}
+    <label class="alan">Kullanıcı adı<input name="kullanici" required minlength="3" autocomplete="username" value="{{ request.form.kullanici or '' }}" autofocus></label>
+    <label class="alan">Şifre<input type="password" name="sifre" required minlength="8" autocomplete="new-password"></label>
+    <label class="alan">Şifre (tekrar)<input type="password" name="sifre2" required minlength="8" autocomplete="new-password"></label>
+    <button class="btn ana">Hesabı oluştur ve başla</button>
+    <p class="alt-yazi" style="margin:0">Şifre en az 8 karakter olmalı, harf ve rakam içermeli. Şifre güvenli biçimde (hash'lenerek) saklanır. Sonradan Ayarlar sayfasından değiştirebilirsin.</p>
+  </form>
+</div>
+</div>
+</body>
+</html>

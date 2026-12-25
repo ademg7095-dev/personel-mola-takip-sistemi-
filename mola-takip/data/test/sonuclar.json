@@ -1,0 +1,364 @@
+{
+ "zaman": "2026-12-25 00:53",
+ "test_soru": 37,
+ "ayar_soru": 15,
+ "esikler": {
+  "tfidf": 1.52
+ },
+ "ollama": {
+  "erisim": false,
+  "model": null,
+  "gomme": null
+ },
+ "sonuclar": [
+  {
+   "yontem": "tfidf (LLM yok)",
+   "dogru": 21,
+   "toplam": 37,
+   "oran": 0.568,
+   "tur": {
+    "hoca": "0/4",
+    "dogrudan": "8/11",
+    "gunluk_dil": "11/15",
+    "yazim_hatasi": "0/2",
+    "politikada_yok": "2/5"
+   },
+   "sure_sn": 0.0,
+   "satirlar": [
+    {
+     "soru": "Çay molasından 10 dakika geç dönersem ceza var mı?",
+     "tur": "hoca",
+     "beklenen": 5,
+     "tahmin": 10,
+     "dogru": false,
+     "ek": 4.968,
+     "hata": null
+    },
+    {
+     "soru": "Rahatsızlandım, işe gidemeyeceğim, ne yapmam lazım?",
+     "tur": "hoca",
+     "beklenen": 12,
+     "tahmin": 6,
+     "dogru": false,
+     "ek": 2.367,
+     "hata": null
+    },
+    {
+     "soru": "Patron telefonumdan nerede olduğumu görebilir mi?",
+     "tur": "hoca",
+     "beklenen": 14,
+     "tahmin": 3,
+     "dogru": false,
+     "ek": 3.143,
+     "hata": null
+    },
+    {
+     "soru": "Ücretsiz izin alabilir miyim?",
+     "tur": "hoca",
+     "beklenen": null,
+     "tahmin": 8,
+     "dogru": false,
+     "ek": 5.36,
+     "hata": null
+    },
+    {
+     "soru": "Molamı ikiye bölebilir miyim?",
+     "tur": "dogrudan",
+     "beklenen": 2,
+     "tahmin": null,
+     "dogru": false,
+     "ek": 0,
+     "hata": null
+    },
+    {
+     "soru": "6 saat çalışınca kaç dk dinlenme var",
+     "tur": "gunluk_dil",
+     "beklenen": 2,
+     "tahmin": 2,
+     "dogru": true,
+     "ek": 5.152,
+     "hata": null
+    },
+    {
+     "soru": "Ekran görüntüsü alıp sonra okutsam olur mu",
+     "tur": "gunluk_dil",
+     "beklenen": 3,
+     "tahmin": 3,
+     "dogru": true,
+     "ek": 2.367,
+     "hata": null
+    },
+    {
+     "soru": "kiosk ekranındaki kodu evden okutabilir miyim",
+     "tur": "gunluk_dil",
+     "beklenen": 3,
+     "tahmin": 3,
+     "dogru": true,
+     "ek": 4.734,
+     "hata": null
+    },
+    {
+     "soru": "kasada en az kaç kişi kalmalı",
+     "tur": "dogrudan",
+     "beklenen": 4,
+     "tahmin": 4,
+     "dogru": true,
+     "ek": 12.863,
+     "hata": null
+    },
+    {
+     "soru": "molaya çıkmak istedim sistem beklet dedi neden",
+     "tur": "gunluk_dil",
+     "beklenen": 4,
+     "tahmin": 4,
+     "dogru": true,
+     "ek": 5.155,
+     "hata": null
+    },
+    {
+     "soru": "molayı aşan çalışana ne yapılıyor",
+     "tur": "dogrudan",
+     "beklenen": 5,
+     "tahmin": 9,
+     "dogru": false,
+     "ek": 4.265,
+     "hata": null
+    },
+    {
+     "soru": "mola bitmeden uyarı geliyor mu",
+     "tur": "gunluk_dil",
+     "beklenen": 5,
+     "tahmin": 5,
+     "dogru": true,
+     "ek": 3.817,
+     "hata": null
+    },
+    {
+     "soru": "maaş gününde neden izin alamıyorum",
+     "tur": "gunluk_dil",
+     "beklenen": 6,
+     "tahmin": 6,
+     "dogru": true,
+     "ek": 5.348,
+     "hata": null
+    },
+    {
+     "soru": "yöneticiye sormadan izin almak mümkün mü",
+     "tur": "dogrudan",
+     "beklenen": 6,
+     "tahmin": 6,
+     "dogru": true,
+     "ek": 6.061,
+     "hata": null
+    },
+    {
+     "soru": "izin bankası nedir",
+     "tur": "dogrudan",
+     "beklenen": 7,
+     "tahmin": 7,
+     "dogru": true,
+     "ek": 8.435,
+     "hata": null
+    },
+    {
+     "soru": "fazla mesaim izin olarak birikiyor mu",
+     "tur": "gunluk_dil",
+     "beklenen": 7,
+     "tahmin": 9,
+     "dogru": false,
+     "ek": 6.444,
+     "hata": null
+    },
+    {
+     "soru": "kidemim 16 yil yillik izin kac gun",
+     "tur": "yazim_hatasi",
+     "beklenen": 8,
+     "tahmin": 6,
+     "dogru": false,
+     "ek": 2.981,
+     "hata": null
+    },
+    {
+     "soru": "ilk yılımı doldurmadım izin hakkım var mı",
+     "tur": "gunluk_dil",
+     "beklenen": 8,
+     "tahmin": 8,
+     "dogru": true,
+     "ek": 4.306,
+     "hata": null
+    },
+    {
+     "soru": "haftada 50 saat çalıştırabilirler mi",
+     "tur": "gunluk_dil",
+     "beklenen": 9,
+     "tahmin": 9,
+     "dogru": true,
+     "ek": 6.385,
+     "hata": null
+    },
+    {
+     "soru": "fazla mesai yüzde kaç zamlı",
+     "tur": "dogrudan",
+     "beklenen": 9,
+     "tahmin": 9,
+     "dogru": true,
+     "ek": 8.811,
+     "hata": null
+    },
+    {
+     "soru": "gece 10'da çıkıp sabah 8'de gelmem doğru mu",
+     "tur": "gunluk_dil",
+     "beklenen": 10,
+     "tahmin": 10,
+     "dogru": true,
+     "ek": 7.335,
+     "hata": null
+    },
+    {
+     "soru": "vardiya planı ne zaman açıklanıyor",
+     "tur": "dogrudan",
+     "beklenen": 10,
+     "tahmin": 10,
+     "dogru": true,
+     "ek": 4.19,
+     "hata": null
+    },
+    {
+     "soru": "arkadaşım benim yerime çalışabilir mi",
+     "tur": "gunluk_dil",
+     "beklenen": 11,
+     "tahmin": null,
+     "dogru": false,
+     "ek": 0.257,
+     "hata": null
+    },
+    {
+     "soru": "takas için yönetici onayı gerekir mi",
+     "tur": "dogrudan",
+     "beklenen": 11,
+     "tahmin": 11,
+     "dogru": true,
+     "ek": 8.454,
+     "hata": null
+    },
+    {
+     "soru": "çocuğum hastalandı acil çıkmam lazım",
+     "tur": "gunluk_dil",
+     "beklenen": 12,
+     "tahmin": 12,
+     "dogru": true,
+     "ek": 8.976,
+     "hata": null
+    },
+    {
+     "soru": "doktor raporu ne zaman getirilmeli",
+     "tur": "dogrudan",
+     "beklenen": 12,
+     "tahmin": 5,
+     "dogru": false,
+     "ek": 1.856,
+     "hata": null
+    },
+    {
+     "soru": "kayıt incelemede görünüyor neden",
+     "tur": "dogrudan",
+     "beklenen": 13,
+     "tahmin": 13,
+     "dogru": true,
+     "ek": 5.677,
+     "hata": null
+    },
+    {
+     "soru": "yanlış saat yazılmış itiraz edebilir miyim",
+     "tur": "gunluk_dil",
+     "beklenen": 13,
+     "tahmin": 13,
+     "dogru": true,
+     "ek": 4.223,
+     "hata": null
+    },
+    {
+     "soru": "verilerim nerede kullanılıyor kvkk",
+     "tur": "dogrudan",
+     "beklenen": 14,
+     "tahmin": 14,
+     "dogru": true,
+     "ek": 8.671,
+     "hata": null
+    },
+    {
+     "soru": "yapay zeka benim iznimi reddedebilir mi",
+     "tur": "gunluk_dil",
+     "beklenen": 14,
+     "tahmin": 13,
+     "dogru": false,
+     "ek": 2.367,
+     "hata": null
+    },
+    {
+     "soru": "5 saat hiç mola vermeden çalıştım sorun olur mu",
+     "tur": "gunluk_dil",
+     "beklenen": 15,
+     "tahmin": 2,
+     "dogru": false,
+     "ek": 6.67,
+     "hata": null
+    },
+    {
+     "soru": "molasiz calisinca uyari geliyormu",
+     "tur": "yazim_hatasi",
+     "beklenen": 15,
+     "tahmin": 5,
+     "dogru": false,
+     "ek": 1.856,
+     "hata": null
+    },
+    {
+     "soru": "ikramiye ne zaman verilir",
+     "tur": "politikada_yok",
+     "beklenen": null,
+     "tahmin": 14,
+     "dogru": false,
+     "ek": 4.999,
+     "hata": null
+    },
+    {
+     "soru": "iş kıyafetimi kim karşılıyor",
+     "tur": "politikada_yok",
+     "beklenen": null,
+     "tahmin": null,
+     "dogru": true,
+     "ek": 0,
+     "hata": null
+    },
+    {
+     "soru": "yemek kartı yükleniyor mu",
+     "tur": "politikada_yok",
+     "beklenen": null,
+     "tahmin": null,
+     "dogru": true,
+     "ek": 0,
+     "hata": null
+    },
+    {
+     "soru": "doğum izni kaç hafta",
+     "tur": "politikada_yok",
+     "beklenen": null,
+     "tahmin": 9,
+     "dogru": false,
+     "ek": 2.241,
+     "hata": null
+    },
+    {
+     "soru": "mola odasında sigara içilir mi",
+     "tur": "politikada_yok",
+     "beklenen": null,
+     "tahmin": 2,
+     "dogru": false,
+     "ek": 2.786,
+     "hata": null
+    }
+   ]
+  }
+ ]
+}

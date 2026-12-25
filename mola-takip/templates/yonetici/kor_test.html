@@ -1,0 +1,20 @@
+{% extends "base_yonetici.html" %}
+{% block baslik %}Kör test{% endblock %}
+{% block icerik %}
+<div><a href="{{ url_for('yonetici.degerlendirme') }}">← Değerlendirme</a><h1>Kör test: izin kararları</h1>
+<div class="alt-yazi" style="max-width:820px">Bu formu <b>gerçek bir market yöneticisi</b> (ya da vardiya sorumlusu) doldurmalı. Her senaryoda sistemin önerisi <b>gösterilmez</b>; yönetici yalnızca durumu okuyup "onaylardım / reddederdim" der. Sonra kararlar kural motorunun kararıyla karşılaştırılır. Böylece ölçüm, sistemin kendi ürettiği etiketlere değil insan kararına dayanır. Birden fazla kişi doldurabilir (her biri kendi adıyla).</div></div>
+<form method="post" class="form-izgara">
+  <label class="alan" style="max-width:360px">Değerlendirenin adı veya rumuzu<input name="degerlendiren" required maxlength="40" placeholder="ör. Yönetici-1"></label>
+  {% for sn in senaryolar %}
+  <section class="kart">
+    <div class="baslik-satir"><h2 style="margin:0">{{ loop.index }}. {{ sn.ozet }}</h2></div>
+    <ul style="margin:8px 0;padding-left:18px;color:var(--yazi2);line-height:1.6">{% for d in sn.detay %}<li>{{ d }}</li>{% endfor %}</ul>
+    <div class="btn-grup">
+      <label class="secim"><input type="radio" name="s{{ sn.id }}" value="onay" required> Onaylardım</label>
+      <label class="secim"><input type="radio" name="s{{ sn.id }}" value="red"> Reddederdim</label>
+    </div>
+  </section>
+  {% endfor %}
+  <div><button class="btn ana">Kararları kaydet</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base_yonetici.html" %}
+{% block baslik %}Ayarlar{% endblock %}
+{% block icerik %}
+<div><a href="{{ url_for('yonetici.ana') }}">← Ana ekran</a><h1>Ayarlar · {{ s.ad }} şubesi</h1></div>
+<div class="satir">
+  <form class="kart genis form-izgara" method="post">
+    <h2 style="margin:0">Şube kuralları</h2>
+    <div class="izgara i3" style="gap:10px">
+      <label class="alan">Minimum personel<input type="number" name="min_personel" min="1" max="20" value="{{ s.min_personel }}"></label>
+      <label class="alan">Kasada en az<input type="number" name="kasa_min" min="1" max="6" value="{{ s.kasa_min }}"></label>
+      <label class="alan">QR konum yarıçapı (m)<input type="number" name="geofence_m" min="20" max="1000" value="{{ s.geofence_m }}"></label>
+    </div>
+    <label class="alan">Saatlik ücret (₺, fazla mesai hesabı için)<input type="number" name="saatlik_ucret" min="1" value="{{ ucret }}"></label>
+    <h2 style="margin:8px 0 0">Karar ve güvenlik</h2>
+    <label class="secim"><input type="checkbox" name="otomatik_onay" {{ 'checked' if otomatik_onay }}> Rahat saatlerdeki saatlik izinleri otomatik onayla
+      <span class="alt-yazi">Kapalıysa bütün talepler yöneticiye gelir; ajan yalnızca öneri yazar.</span></label>
+    <label class="secim"><input type="checkbox" name="konum_zorunlu" {{ 'checked' if konum_zorunlu }}> QR okutmada konum zorunlu
+      <span class="alt-yazi">Açıkken telefon konum vermezse kayıt incelemeye düşer. Konumu kapatmak yalnızca bilgisayarda deneme yaparken önerilir.</span></label>
+    <div class="btn-grup"><button class="btn" type="button" onclick="konumAyarla()">Şube konumunu bu cihazın konumu yap</button><span class="alt-yazi" id="konum-durum">Şu an: {{ '%.5f'|format(s.enlem) }}, {{ '%.5f'|format(s.boylam) }}</span></div>
+    <h2 style="margin:8px 0 0">Yerel yapay zekâ (Ollama)</h2>
+    <div class="not-kutu {{ 'yesil' if llm_durum.erisim and llm_durum.model_var else 'sari' }}" style="font-size:14px">
+      {% if not llm_durum.erisim %}Ollama'ya ulaşılamadı ({{ llm_ayar.url }}). Asistan kelime eşleşmesiyle (TF-IDF) çalışıyor. Kurulum: README › Yerel yapay zekâ.
+      {% elif not llm_durum.model_var %}Ollama çalışıyor ama "{{ llm_ayar.model }}" modeli yüklü değil: <code>ollama pull {{ llm_ayar.model }}</code>
+      {% else %}Ollama hazır · model: {{ llm_ayar.model }} · gömme: {{ llm_ayar.gomme if llm_durum.gomme_var else 'yok (ollama pull ' ~ llm_ayar.gomme ~ ')' }}{% endif %}
+    </div>
+    <label class="secim"><input type="checkbox" name="llm_acik" {{ 'checked' if llm_ayar.acik }}> Yerel LLM kullan (asistan cevabı, izin açıklaması, rapor özeti)</label>
+    <div class="izgara i3" style="gap:10px">
+      <label class="alan">Ollama adresi<input name="ollama_url" value="{{ llm_ayar.url }}"></label>
+      <label class="alan">Sohbet modeli<input name="llm_model" value="{{ llm_ayar.model }}"></label>
+      <label class="alan">Gömme modeli<input name="gomme_model" value="{{ llm_ayar.gomme }}"></label>
+    </div>
+    <div><button class="btn ana">Kaydet</button></div>
+  </form>
+  <section class="dar">
+    <div class="kart">
+      <h2>Görünüm</h2>
+      <div class="alt-yazi" style="margin-bottom:10px">Yönetici paneli, çalışan telefonu ve harita sayfası için tema</div>
+      <div class="izgara i2" style="gap:10px">
+        {% for k, ad, bg, fg in [('acik', 'Açık tema', '#F5F6F8', '#111827'), ('koyu', 'Koyu tema', '#0B1220', '#F1F5F9')] %}
+        <form method="post" action="{{ url_for('yonetici.tema_degistir') }}"><input type="hidden" name="tema" value="{{ k }}">
+          <button class="btn tam" style="flex-direction:column;align-items:stretch;padding:10px;{{ 'border:2px solid var(--ana)' if tema == k }}" aria-pressed="{{ 'true' if tema == k else 'false' }}">
+            <span style="display:block;height:54px;border-radius:8px;background:{{ bg }};border:1px solid #CBD5E1;position:relative">
+              <span style="position:absolute;left:8px;top:8px;width:40%;height:8px;border-radius:4px;background:{{ fg }};opacity:.8"></span>
+              <span style="position:absolute;left:8px;top:24px;right:8px;height:20px;border-radius:5px;background:{{ '#FFFFFF' if k == 'acik' else '#111A2E' }};border:1px solid {{ '#E5E7EB' if k == 'acik' else '#1E293B' }}"></span>
+            </span>
+            <span style="margin-top:8px">{{ ad }}{{ ' ✓' if tema == k }}</span>
+          </button></form>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="kart">
+      <h2>Kiosk cihazları</h2>
+      <div class="alt-yazi" style="margin-bottom:8px">QR kodu yalnızca yetkilendirilmiş kiosk ekranları alabilir. Kiosk olacak cihazda yönetici olarak giriş yapıp <b>/kiosk</b> adresini aç ve "Bu cihazı kiosk yap"a bas.</div>
+      {% for k in kiosklar %}
+      <form method="post" action="{{ url_for('yonetici.kiosk_iptal', kid=k.id) }}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--cizgi)">
+        <span>{{ k.ad }} · {{ subeler_ad.get(k.sube_id) }}<br><span class="alt-yazi">{{ k.olusturma[:16] }}</span></span><button class="btn kucuk kirmizi">Kaldır</button></form>
+      {% else %}<div class="alt-yazi">Henüz yetkili kiosk yok.</div>{% endfor %}
+      <a class="btn kucuk" style="margin-top:8px" href="{{ url_for('api.kiosk', sid=s.id) }}" target="_blank">Kiosk ekranını aç</a>
+    </div>
+    <div class="kart">
+      <h2>Yasal kurallar (sabit)</h2>
+      <div style="font-size:14px;line-height:1.7;color:var(--yazi2)">
+        Ara dinlenme (4857 sayılı İş Kanunu Md. 68): ≤ 4 sa → 15 dk · 4–7,5 sa → 30 dk · &gt; 7,5 sa → 60 dk<br>
+        Haftalık çalışma (Md. 63): en çok 45 saat<br>
+        Fazla mesai ücreti (Md. 41): %50 zamlı<br>
+        Yıllık izin (Md. 53): 1–5 yıl 14 gün · 5–15 yıl 20 gün · 15+ yıl 26 gün<br>
+        Vardiyalar arası dinlenme: en az 11 saat (İş Sağlığı ve Güvenliği / çalışma süreleri yönetmeliği)<br>
+        Yorgunluk uyarısı (4,5 saat molasız): <b>işletme kuralı</b>, kanun maddesi değildir
+      </div>
+      <div class="alt-yazi" style="margin-top:8px">Proje amaçlı değerlerdir; gerçek kullanımda güncel mevzuattan kontrol edilmelidir.</div>
+    </div>
+    <form class="kart form-izgara" method="post" action="{{ url_for('yonetici.sifre_degistir') }}">
+      <h2 style="margin:0">Yönetici hesabı</h2>
+      <label class="alan">Kullanıcı adı<input name="kullanici" value="{{ kullanici }}" required minlength="3"></label>
+      <label class="alan">Mevcut şifre<input type="password" name="eski" required autocomplete="current-password"></label>
+      <label class="alan">Yeni şifre<input type="password" name="yeni" required minlength="8" autocomplete="new-password"></label>
+      <label class="alan">Yeni şifre (tekrar)<input type="password" name="yeni2" required minlength="8" autocomplete="new-password"></label>
+      <button class="btn">Güncelle</button>
+    </form>
+    <div class="kart">
+      <h2>Simülasyon saati</h2>
+      <div class="btn-grup">
+        <button class="btn" type="button" onclick="saatMod('demo')">Demo saati</button>
+        <button class="btn" type="button" onclick="saatMod('gercek')">Gerçek saat</button>
+      </div>
+      <div class="alt-yazi" style="margin-top:8px">Şu an: {{ 'Demo saati (08:00–22:00 arası akar)' if saat_mod == 'demo' else 'Gerçek saat' }}</div>
+      <form method="post" action="{{ url_for('yonetici.sifirla') }}" onsubmit="return confirm('Bütün demo verisi silinip baştan oluşturulacak. Emin misin?')" style="margin-top:12px"><button class="btn kirmizi tam">Demo verisini baştan oluştur</button></form>
+    </div>
+  </section>
+</div>
+<section class="kart">
+  <h2>Yoğunluk motorunun varsayımları</h2>
+  <div class="alt-yazi" style="margin-bottom:8px">Bu değerler gerçek şube verisinden ölçülmedi; örnek mahalle marketi için tahmindir. Gerçek kullanımda sağ sütundaki yöntemle kalibre edilmelidir.</div>
+  <div class="tablo-kutu"><table class="t">
+    <thead><tr><th>Varsayım</th><th>Kullanılan değer</th><th>Dayanak</th><th>Gerçek veriyle nasıl ayarlanır</th></tr></thead>
+    <tbody>{% for v in varsayimlar %}<tr><th scope="row">{{ v.ad }}</th><td>{{ v.deger }}</td><td>{{ v.kaynak }}</td><td>{{ v.nasil }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}
+{% block js %}
+<script>
+function konumAyarla() {
+  const el = document.getElementById('konum-durum');
+  if (!navigator.geolocation) { el.textContent = 'Bu tarayıcı konum vermiyor.'; return; }
+  el.textContent = 'Konum alınıyor…';
+  navigator.geolocation.getCurrentPosition(async p => {
+    const r = await (await fetch('/yonetici/sube-konum', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lat: p.coords.latitude, lon: p.coords.longitude }) })).json();
+    el.textContent = r.mesaj;
+  }, () => { el.textContent = 'Konum izni verilmedi.'; }, { timeout: 8000 });
+}
+async function saatMod(m) { await fetch('/api/saat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mod: m, hiz: 1 }) }); location.reload(); }
+</script>
+{% endblock %}

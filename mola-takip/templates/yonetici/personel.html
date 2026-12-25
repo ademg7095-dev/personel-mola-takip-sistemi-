@@ -1,0 +1,40 @@
+{% extends "base_yonetici.html" %}
+{% block baslik %}Personel{% endblock %}
+{% block icerik %}
+<div><a href="{{ url_for('yonetici.ana') }}">← Ana ekran</a><h1>Personel ve hesaplar · {{ s.ad }} şubesi</h1>
+<div class="alt-yazi">Çalışanlar <b>çalışan numarası + PIN</b> ile girer. İlk girişte (ya da PIN sıfırlandığında) aşağıdaki tek kullanımlık <b>ilk giriş kodunu</b> kullanır ve kendi PIN'ini belirler. Kodu çalışana yüz yüze ver; kod kullanıldıktan sonra listeden kalkar.</div></div>
+<section class="kart">
+  <div class="tablo-kutu"><table class="t">
+    <thead><tr><th>Çalışan no</th><th>Ad soyad</th><th>Görev</th><th>Giriş durumu</th><th>Telefon</th><th>İşlemler</th></tr></thead>
+    <tbody>
+    {% for c in liste %}
+    <tr style="{{ 'opacity:.55' if not c.aktif }}">
+      <th scope="row" class="kod-buyuk" style="font-size:15px">{{ c.no }}</th>
+      <td>{{ c.ad }} {{ c.soyad }}{% if not c.aktif %} <span class="alt-yazi">(pasif)</span>{% endif %}</td>
+      <td>{{ c.rol }}</td>
+      <td>{% if c.kilit_bitis and c.kilit_bitis > now_ts %}<span class="cip reddedildi">Kilitli</span>
+          {% elif c.pin_hash %}<span class="cip onaylandi">PIN belirlendi</span>
+          {% else %}İlk giriş kodu: <span class="kod-buyuk">{{ c.ilk_kod }}</span>{% endif %}</td>
+      <td>{{ 'Bağlı' if c.cihaz_id else 'Bağlı değil' }}</td>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap">
+        <form method="post" action="{{ url_for('yonetici.personel_islem', cid=c.id, islem='pin-sifirla') }}" onsubmit="return confirm('PIN sıfırlansın mı? Çalışan yeni ilk giriş koduyla girip PIN belirleyecek.')"><button class="btn kucuk">PIN sıfırla</button></form>
+        {% if c.cihaz_id %}<form method="post" action="{{ url_for('yonetici.personel_islem', cid=c.id, islem='cihaz-sifirla') }}" onsubmit="return confirm('Telefon bağlantısı kaldırılsın mı? (telefon değişti / kayboldu)')"><button class="btn kucuk">Cihaz sıfırla</button></form>{% endif %}
+        {% if c.kilit_bitis and c.kilit_bitis > now_ts %}<form method="post" action="{{ url_for('yonetici.personel_islem', cid=c.id, islem='kilit-ac') }}"><button class="btn kucuk">Kilidi aç</button></form>{% endif %}
+        <form method="post" action="{{ url_for('yonetici.personel_islem', cid=c.id, islem='pasif' if c.aktif else 'aktif') }}"><button class="btn kucuk {{ 'kirmizi' if c.aktif }}">{{ 'Pasif yap' if c.aktif else 'Aktif yap' }}</button></form>
+      </div></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<form class="kart form-izgara" method="post" action="{{ url_for('yonetici.personel_ekle') }}">
+  <h2 style="margin:0">Yeni çalışan ekle</h2>
+  <div class="izgara i3" style="gap:10px">
+    <label class="alan">Ad<input name="ad" required maxlength="30"></label>
+    <label class="alan">Soyad<input name="soyad" required maxlength="30"></label>
+    <label class="alan">Görev<select name="rol"><option>Kasa</option><option>Reyon</option><option>Depo</option></select></label>
+  </div>
+  <label class="alan">İşe giriş tarihi (kıdem ve yıllık izin hesabı için)<input type="date" name="ise_giris"></label>
+  <div><button class="btn ana">Ekle</button></div>
+</form>
+{% endblock %}

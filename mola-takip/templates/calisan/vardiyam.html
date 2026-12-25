@@ -1,0 +1,43 @@
+{% extends "base_calisan.html" %}
+{% block baslik %}Vardiyam{% endblock %}
+{% block ust %}<div class="alt-yazi">{{ tarih_tr(gunler[0].tarih) }} – {{ tarih_tr(gunler[-1].tarih) }} · {{ s.ad }} şubesi</div><h1>Vardiyam</h1>{% endblock %}
+{% block icerik %}
+{% if yeni %}<div class="not-kutu mavi"><b>Yeni vardiya yayınlandı.</b> {{ yeni.mesaj }}</div>{% endif %}
+{% if bugun_v %}
+<div class="vardiya-kart">
+  <small>Bugün · {{ tarih_tr(bugun, True) }}</small>
+  <b>{{ bugun_v.baslangic }} – {{ bugun_v.bitis }}</b>
+  <small>{{ c.rol }} · {{ gm.hak }} dk mola hakkı · {{ gm.kalan }} dk kaldı</small>
+</div>
+{% endif %}
+<div style="display:flex;justify-content:space-between"><a href="?hafta={{ onceki }}">← Önceki hafta</a><a href="?hafta={{ sonraki }}">Sonraki hafta →</a></div>
+<div class="kart sik hafta-liste" style="padding:4px 16px">
+  {% for g in gunler %}
+  <div class="g {{ 'bugun' if g.tarih == bugun }}">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="gun-k"><small>{{ tarih_tr(g.tarih).split(' ')[0] }}</small><b>{{ g.tarih[8:10]|int }}</b></div>
+      <div>
+        {% if g.izin and g.izin.tur in ('gunluk','hastalik') %}<div style="font-weight:600;color:var(--soluk)">İzinli</div>
+        {% elif g.v %}<div style="font-weight:600;color:{{ 'var(--ana)' if g.tarih == bugun }}">{{ g.v.baslangic }} – {{ g.v.bitis }}</div>
+        {% else %}<div style="font-weight:600;color:var(--soluk)">Tatil</div>{% endif %}
+        <div class="alt-yazi" style="font-size:12px">{% if g.tarih == bugun %}Bugün{% elif g.tarih < bugun %}Tamamlandı{% else %}{{ c.rol }}{% endif %}{% if g.not %} · {{ g.not }} · yoğun{% endif %}{% if g.izin and g.izin.tur == 'saatlik' %} · izin {{ g.izin.baslangic }}–{{ g.izin.bitis }}{% endif %}</div>
+      </div>
+    </div>
+    <span class="alt-yazi">{% if g.v %}{{ ((g.v.bitis[:2]|int) - (g.v.baslangic[:2]|int)) }} sa{% else %}—{% endif %}</span>
+  </div>
+  {% endfor %}
+</div>
+<div style="display:flex;justify-content:space-between;font-size:14px;padding:0 4px"><span class="alt-yazi">Bu hafta toplam</span><b>{{ '%g'|format(toplam) }} saat</b></div>
+
+<details class="alt-sheet">
+  <summary>Vardiyamı takas et</summary>
+  <form method="post" action="{{ url_for('calisan.takas') }}" class="form-izgara" style="margin-top:10px">
+    <label class="alan">Hangi gün<select name="tarih">{% for g in gunler if g.v and g.tarih >= bugun %}<option value="{{ g.tarih }}">{{ tarih_tr(g.tarih, True) }} {{ g.v.baslangic }}–{{ g.v.bitis }}</option>{% endfor %}</select></label>
+    <label class="alan">Kim alsın<select name="hedef">{% for a in arkadaslar %}<option value="{{ a.id }}">{{ a.ad }} {{ a.soyad }} · {{ a.rol }}</option>{% endfor %}</select></label>
+    <input name="mesaj" placeholder="Not (isteğe bağlı)">
+    <button class="btn ana">Takas iste</button>
+    <div class="alt-yazi">Arkadaşın kabul edince sistem kuralları kontrol eder, yönetici onaylar.</div>
+  </form>
+  {% for t in takaslar %}<div style="font-size:13px;margin-top:8px">{{ t.a_ad }} → {{ t.b_ad }} · {{ t.tarih[5:] }} · <span class="cip {{ {'bekliyor':'beklemede','kabul':'beklemede','onaylandi':'onaylandi','red':'reddedildi'}[t.durum] }}" style="font-size:11px">{{ {'bekliyor':'Arkadaş onayı','kabul':'Yönetici onayı','onaylandi':'Onaylandı','red':'Reddedildi'}[t.durum] }}</span></div>{% endfor %}
+</details>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base_calisan.html" %}
+{% block baslik %}QR okut{% endblock %}
+{% block ust %}<a href="{{ url_for('calisan.ana') }}">← Geri</a><h1>QR okut</h1><div class="alt-yazi">{{ s.ad }} şubesi girişindeki kiosk</div>{% endblock %}
+{% block icerik %}
+<div class="kart sik" id="secim">
+  <div class="alt-yazi" style="margin-bottom:8px">Ne yapıyorsun?</div>
+  <div class="btn-grup" id="secenekler"></div>
+</div>
+<div class="kart sik">
+  <div id="okuyucu" style="width:100%;min-height:240px;border-radius:12px;overflow:hidden;background:#0F172A;display:flex;align-items:center;justify-content:center;color:#CBD5E1;font-size:14px;text-align:center;padding:10px">Kamera açılıyor…</div>
+  <div class="alt-yazi" style="margin-top:8px">Kamerayı kiosk ekranındaki QR koda tut. Konum yalnızca okutma anında kontrol edilir.</div>
+</div>
+<div id="sonuc" class="gizli"></div>
+<details class="kart sik">
+  <summary>Kamera çalışmıyor mu? Kodu elle gir</summary>
+  <form id="elle" class="form-izgara" style="margin-top:10px"><input name="kod" placeholder="Kiosktaki 8 haneli kod" maxlength="9" autocomplete="off" style="text-transform:uppercase"><button class="btn ana">Gönder</button></form>
+</details>
+{% endblock %}
+{% block js %}
+<script src="{{ url_for('static', filename='vendor/html5-qrcode.min.js') }}"></script>
+<script>
+let secilen = null, durum = null, okundu = false;
+const SUBE = {{ s.id }};
+async function hazirla() {
+  durum = await (await fetch('/api/c/durum')).json();
+  const kap = document.getElementById('secenekler'); kap.innerHTML = '';
+  let ops = [];
+  if (durum.durum === 'calisiyor') ops = [['mola_basla', 'Molaya çık'], ['cikis', 'İşten çık']];
+  else if (durum.durum === 'molada') ops = [['mola_bitir', 'Moladan dön']];
+  else ops = [['giris', 'İşe giriş']];
+  ops.forEach(([t, ad], i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (i === 0 ? ' ana' : ''); b.textContent = ad;
+    b.onclick = () => { secilen = t; kap.querySelectorAll('button').forEach(x => x.classList.toggle('ana', x === b)); };
+    kap.appendChild(b);
+  });
+  secilen = ops[0][0];
+  if (durum.sira && durum.durum === 'calisiyor' && !durum.sira.izin) {
+    const n = document.createElement('div'); n.className = 'not-kutu sari'; n.style.marginTop = '10px'; n.textContent = durum.sira.mesaj; kap.parentNode.appendChild(n);
+  }
+}
+function konum() {
+  return new Promise(res => {
+    if (!navigator.geolocation) return res({});
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lon: p.coords.longitude }), () => res({}), { timeout: 3000, maximumAge: 60000 });
+  });
+}
+async function gonder(sube, kod, pencere) {
+  if (okundu) return; okundu = true;
+  const k = await konum();
+  const r = await mtOkut(Object.assign({ sube, kod, pencere, tur: secilen }, k));
+  const el = document.getElementById('sonuc');
+  el.className = 'not-kutu ' + (r.ok ? (r.durum === 'inceleme' ? 'sari' : 'yesil') : (r.durum === 'bekle' || r.durum === 'olmaz' ? 'sari' : 'kirmizi'));
+  el.innerHTML = '<b>' + (r.ok ? (r.durum === 'inceleme' ? 'Kaydedildi, incelemeye alındı' : 'Tamam') : (r.durum === 'bekle' ? 'Biraz bekle' : r.durum === 'olmaz' ? 'Şu an olmuyor' : 'Olmadı')) + '</b><br>' + r.mesaj + '<div style="margin-top:10px"><a class="btn kucuk" href="/c/">Ana sayfaya dön</a> <button class="btn kucuk" onclick="location.reload()">Tekrar okut</button></div>';
+  try { if (window._tarayici) window._tarayici.stop(); } catch (e) {}
+}
+function coz(metin) {
+  const m = String(metin).match(/\/q\/(\d+)\/(\d+)\/([A-Z2-7]{8})/i);
+  if (m) return [+m[1], m[3].toUpperCase(), +m[2]];
+  return null;
+}
+hazirla().then(() => {
+  if (window.Html5Qrcode) {
+    const t = new Html5Qrcode('okuyucu'); window._tarayici = t;
+    t.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, metin => { const c = coz(metin); if (c) gonder(c[0], c[1], c[2]); })
+      .catch(() => { document.getElementById('okuyucu').textContent = 'Kameraya erişilemedi (bilgisayarda kamera yoksa normal). Kiosktaki 8 haneli kodu aşağıdan elle girebilirsin.'; });
+  } else {
+    document.getElementById('okuyucu').textContent = 'Kamera kütüphanesi yüklenemedi (internet yok olabilir). Kodu elle gir.';
+  }
+});
+document.getElementById('elle').addEventListener('submit', e => { e.preventDefault(); gonder(SUBE, String(new FormData(e.target).get('kod')).replace(/\s/g, '').toUpperCase(), null); });
+</script>
+{% endblock %}

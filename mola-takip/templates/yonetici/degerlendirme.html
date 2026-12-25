@@ -1,0 +1,89 @@
+{% extends "base_yonetici.html" %}
+{% block baslik %}Değerlendirme{% endblock %}
+{% block icerik %}
+<div><a href="{{ url_for('yonetici.ana') }}">← Ana ekran</a><h1>Sistem değerlendirmesi</h1>
+<div class="alt-yazi" style="max-width:860px">Önceki sürümde sistem kendi ürettiği simülasyon etiketleriyle kendini ölçüyordu (döngüsel ölçüm). Bu sürümde üç bağımsız ölçüm var:
+saldırı senaryoları gerçek uç noktalara istek gönderir, politika asistanı ayarlamada kullanılmamış bir test setiyle ölçülür, izin kararları gerçek bir yöneticinin kör kararlarıyla karşılaştırılır.</div></div>
+
+{% set sl = d.saldiri %}{% set pl = d.politika %}{% set kr = d.kor %}
+<section class="izgara i3">
+  <div class="kart">
+    <div class="alt-yazi">1 · Hile denemeleri (saldırı testleri)</div>
+    {% if sl %}<div class="metrik">{{ sl.engellenen }}/{{ sl.toplam }}</div>
+    <div style="font-size:14px;color:var(--yazi2);line-height:1.5">senaryo beklendiği gibi engellendi veya incelemeye düştü · {{ sl.zaman }}</div>
+    {% else %}<div class="metrik">—</div><div class="alt-yazi">Henüz çalıştırılmadı.</div>{% endif %}
+    <form method="post" action="{{ url_for('yonetici.degerlendirme_calistir') }}" style="margin-top:10px"><input type="hidden" name="test" value="saldiri"><button class="btn kucuk">Saldırı testlerini çalıştır (~1 dk)</button></form>
+  </div>
+  <div class="kart">
+    <div class="alt-yazi">2 · Politika asistanı (ayrık test seti)</div>
+    {% if pl %}{% set en = pl.sonuclar|sort(attribute='oran', reverse=True)|first %}
+    <div class="metrik">%{{ (en.oran * 100)|round|int }}</div>
+    <div style="font-size:14px;color:var(--yazi2);line-height:1.5">En iyi yöntem: {{ en.yontem }} · {{ pl.test_soru }} soru · {{ pl.zaman }}</div>
+    {% else %}<div class="metrik">—</div><div class="alt-yazi">Henüz çalıştırılmadı.</div>{% endif %}
+    <form method="post" action="{{ url_for('yonetici.degerlendirme_calistir') }}" style="margin-top:10px"><input type="hidden" name="test" value="politika"><button class="btn kucuk">Politika testini çalıştır</button></form>
+    <div class="alt-yazi" style="margin-top:6px">Ollama: {{ 'hazır' if llm_durum.erisim and llm_durum.model_var else 'kapalı (yalnız TF-IDF ölçülür)' }}</div>
+  </div>
+  <div class="kart">
+    <div class="alt-yazi">3 · Kör test (gerçek yönetici)</div>
+    {% if kr and kr.karar %}<div class="metrik">%{{ kr.oran }}</div>
+    <div style="font-size:14px;color:var(--yazi2);line-height:1.5">{{ kr.kisi }} kişinin {{ kr.karar }} kararının {{ kr.esit }} tanesinde kural motoru aynı kararı verdi ({{ kr.senaryo }} senaryo).</div>
+    {% else %}<div class="metrik">—</div><div class="alt-yazi">Henüz gerçek yönetici kararı yok. Bu ölçüm yalnızca gerçek bir yönetici formu doldurunca anlamlıdır.</div>{% endif %}
+    <a class="btn kucuk" style="margin-top:10px" href="{{ url_for('yonetici.kor_test') }}">Kör test formunu aç</a>
+  </div>
+</section>
+
+{% if session.test_cikti %}
+<details class="kart" open><summary>Son test çıktısı</summary><pre style="white-space:pre-wrap;font-size:12px;max-height:280px;overflow:auto">{{ session.pop('test_cikti') }}</pre></details>
+{% endif %}
+
+{% if sl %}
+<section class="kart">
+  <h2>Saldırı senaryoları</h2>
+  <div class="alt-yazi" style="margin-bottom:8px">tests/test_saldiri.py — her senaryo uygulamaya gerçek HTTP isteği gönderir; sonuç sistemin verdiği yanıttan okunur, simülasyon etiketinden değil.</div>
+  <div class="tablo-kutu"><table class="t">
+    <thead><tr><th style="width:38%">Senaryo</th><th style="width:22%">Beklenen</th><th style="width:28%">Sistemin yanıtı</th><th style="width:12%">Sonuç</th></tr></thead>
+    <tbody>{% for x in sl.senaryolar %}<tr><td>{{ x.ad }}</td><td>{{ x.beklenen }}</td><td style="font-size:13px">{{ x.gercek }}</td><td><span class="cip {{ 'onaylandi' if x.ok else 'reddedildi' }}">{{ 'Geçti' if x.ok else 'Kaldı' }}</span></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if sl.yanlis_alarm is defined %}<div class="alt-yazi" style="margin-top:8px">Yanlış alarm kontrolü: kurallara uygun {{ sl.temiz_toplam }} normal okutmanın {{ sl.yanlis_alarm }} tanesi gereksiz yere incelemeye düştü.</div>{% endif %}
+</section>
+{% endif %}
+
+{% if pl %}
+<section class="kart">
+  <h2>Politika asistanı: yöntem karşılaştırması</h2>
+  <div class="alt-yazi" style="margin-bottom:8px">'Bulamadım' eşiği yalnızca {{ pl.ayar_soru }} soruluk ayar setinde seçildi (eşikler: {% for k, v in pl.esikler.items() %}{{ k }} {{ '%.3f'|format(v) }}{{ ', ' if not loop.last }}{% endfor %}). Ölçüm {{ pl.test_soru }} soruluk, ayarlamada kullanılmamış test setinde yapıldı. Soru türleri: hoca = proje değerlendirmesindeki sorular, günlük dil, yazım hatası, politikada yok (doğru cevap "bulamadım").</div>
+  <div class="tablo-kutu"><table class="t">
+    <thead><tr><th>Yöntem</th><th>Doğru</th><th>Oran</th><th>Türe göre</th><th>Süre</th></tr></thead>
+    <tbody>{% for r in pl.sonuclar %}<tr><th scope="row">{{ r.yontem }}</th><td>{{ r.dogru }}/{{ r.toplam }}</td><td>%{{ (r.oran * 100)|round|int }}</td>
+      <td style="font-size:13px">{% for k, v in r.tur.items() %}{{ k }} {{ v }}{{ ' · ' if not loop.last }}{% endfor %}</td><td>{{ r.sure_sn }} sn</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% set son = pl.sonuclar|last %}
+  <details style="margin-top:10px"><summary>Soru soru sonuçlar ({{ son.yontem }})</summary>
+  <div class="tablo-kutu"><table class="t">
+    <thead><tr><th style="width:50%">Soru</th><th>Tür</th><th>Beklenen</th><th>Verilen</th><th>Sonuç</th></tr></thead>
+    <tbody>{% for x in son.satirlar %}<tr><td>{{ x.soru }}</td><td>{{ x.tur }}</td><td>{{ 'Madde ' ~ x.beklenen if x.beklenen else 'bulamadım' }}</td><td>{{ 'Madde ' ~ x.tahmin if x.tahmin else 'bulamadım' }}</td>
+      <td><span class="cip {{ 'onaylandi' if x.dogru else 'reddedildi' }}">{{ 'Doğru' if x.dogru else 'Yanlış' }}</span></td></tr>{% endfor %}</tbody>
+  </table></div></details>
+</section>
+{% endif %}
+
+{% if kr and kr.ayrisan %}
+<section class="kart">
+  <h2>Yöneticiyle ayrışan senaryolar</h2>
+  <div class="alt-yazi" style="margin-bottom:8px">Bu senaryolar kural motorunun eşiklerini gözden geçirmek için kullanılabilir.</div>
+  <div class="tablo-kutu"><table class="t"><thead><tr><th>Senaryo</th><th>Kural motoru</th><th>Yönetici(ler)</th></tr></thead>
+  <tbody>{% for x in kr.ayrisan %}<tr><td>{{ x.id }}. {{ x.ozet }}</td><td>{{ x.ajan }}</td><td>{{ x.yonetici }}</td></tr>{% endfor %}</tbody></table></div>
+  <form method="post" action="{{ url_for('yonetici.kor_test_sil') }}" onsubmit="return confirm('Bütün kör test kararları silinsin mi?')" style="margin-top:10px"><button class="btn kucuk kirmizi">Kör test kararlarını sil</button></form>
+</section>
+{% endif %}
+
+<section class="kart">
+  <h2>Sınırlılıklar</h2>
+  <ul style="margin:0;padding-left:18px;color:var(--yazi2);line-height:1.7">
+    <li>Yoğunluk motorunun değerleri gerçek şube verisiyle kalibre edilmedi (Ayarlar › Varsayımlar tablosu).</li>
+    <li>Konum bilgisi telefondan gelir; konum taklit uygulamalarıyla değiştirilebilir. Bu yüzden konum tek başına değil, dinamik QR + kiosk yetkisi + cihaz bağlama ile birlikte kullanılır.</li>
+    <li>Kör test senaryoları örnek olarak hazırlanmıştır; gerçek şube durumlarından senaryo eklenmesi ve birden fazla yöneticinin doldurması gerekir.</li>
+    <li>Gerçek bir şubede pilot uygulama yapılmamıştır.</li>
+  </ul>
+</section>
+{% endblock %}

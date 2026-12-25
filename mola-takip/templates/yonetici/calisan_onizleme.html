@@ -1,0 +1,23 @@
+{% extends "base_yonetici.html" %}
+{% block baslik %}Çalışan ekranı{% endblock %}
+{% block icerik %}
+<div class="ust">
+  <div><a href="{{ url_for('yonetici.ana') }}">← Ana ekran</a><h1>Çalışan ekranı önizlemesi</h1>
+  <div class="alt-yazi">Çalışanların telefonunda gördüğü uygulama. Bir çalışan seç, onun gözünden dene.</div></div>
+  <form><select name="cid" onchange="this.form.submit()">{% for c in calisanlar %}<option value="{{ c.id }}" {{ 'selected' if c.id == cid }}>{{ c.ad }} {{ c.soyad }} · {{ c.rol }}</option>{% endfor %}</select></form>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;justify-content:center">
+  <div style="width:410px;height:864px;border-radius:44px;background:#0F172A;padding:10px;box-shadow:0 20px 50px rgba(15,23,42,.25)">
+    <iframe src="{{ url_for('calisan.ana') }}" title="Çalışan telefonu" style="width:390px;height:844px;border:0;border-radius:36px;background:#fff"></iframe>
+  </div>
+  <div class="kart" style="max-width:380px">
+    <h2>Gerçek telefonda denemek için</h2>
+    <ol style="font-size:14px;line-height:1.7;color:var(--yazi2);padding-left:18px;margin:0">
+      <li>Bilgisayar ve telefon aynı Wi-Fi'de olsun.</li>
+      <li>Telefonda <b>http://BILGISAYAR-IP:5000</b> adresini aç (IP'yi komut satırında <code>ipconfig</code> ile bul).</li>
+      <li>Çalışan olarak giriş yap, tarayıcı menüsünden <b>Ana ekrana ekle</b> de. Uygulama gibi açılır (PWA).</li>
+      <li>Bilgisayarda <a href="{{ url_for('api.kiosk', sid=aktif_sube.id) }}" target="_blank">kiosk ekranını</a> aç, telefondan QR'ı okut.</li>
+    </ol>
+  </div>
+</div>
+{% endblock %}

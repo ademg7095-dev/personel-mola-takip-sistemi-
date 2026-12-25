@@ -1,0 +1,44 @@
+{% extends "base_calisan.html" %}
+{% block baslik %}Asistan{% endblock %}
+{% block ust %}<h1>Asistan</h1><div class="alt-yazi">Mola ve izin politikasından, kendi kayıtlarından yanıtlar</div>{% endblock %}
+{% block icerik %}
+<div class="sohbet" id="sohbet">
+  <div class="balon o">Merhaba {{ c.ad }}! Bana mola, izin veya vardiya hakkında soru sorabilirsin. Örneğin: "Yarın 2 saat izin alabilir miyim?"<small>Politika Asistanı · yalnızca öneri verir</small></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px" id="oneriler">
+  {% for o in ['Kaç gün iznim kaldı?', 'Yarın 2 saat izin alabilir miyim?', 'Şimdi molaya çıkabilir miyim?', 'Mola süresini aşarsam ne olur?', 'Yarın vardiyam kaçta?', 'Konumum takip ediliyor mu?'] %}<button class="oneri-cip" type="button">{{ o }}</button>{% endfor %}
+</div>
+<form id="sor" style="display:flex;gap:8px;position:sticky;bottom:84px">
+  <input name="soru" placeholder="Sorunu yaz…" autocomplete="off" style="flex:1" aria-label="Soru">
+  <button class="btn ana">Sor</button>
+</form>
+{% endblock %}
+{% block js %}
+<script>
+const kap = document.getElementById('sohbet');
+function balon(sinif, metin, kaynak) {
+  const d = document.createElement('div'); d.className = 'balon ' + sinif; d.textContent = metin;
+  if (kaynak) { const s = document.createElement('small'); s.textContent = 'Kaynak: ' + kaynak; d.appendChild(s); }
+  kap.appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'end' }); return d;
+}
+async function sor(soru) {
+  balon('ben', soru);
+  const bekle = balon('o', '…');
+  const r = await (await fetch('/api/asistan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ soru }) })).json();
+  bekle.remove();
+  const d = balon('o', r.metin, r.kaynak);
+  if (r.aksiyon) {
+    const b = document.createElement('button'); b.className = 'btn ana kucuk'; b.style.marginTop = '8px';
+    b.textContent = `${r.aksiyon.tarih.slice(8, 10)}.${r.aksiyon.tarih.slice(5, 7)} ${r.aksiyon.baslangic}–${r.aksiyon.bitis} izni al`;
+    b.onclick = async () => {
+      b.disabled = true;
+      const x = await (await fetch('/api/asistan/izin-al', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(r.aksiyon) })).json();
+      balon('o', x.mesaj, 'İzin Değerlendirme ajanı');
+    };
+    d.appendChild(document.createElement('br')); d.appendChild(b);
+  }
+}
+document.getElementById('sor').addEventListener('submit', e => { e.preventDefault(); const i = e.target.soru; if (i.value.trim()) { sor(i.value.trim()); i.value = ''; } });
+document.querySelectorAll('.oneri-cip').forEach(b => b.onclick = () => sor(b.textContent));
+</script>
+{% endblock %}

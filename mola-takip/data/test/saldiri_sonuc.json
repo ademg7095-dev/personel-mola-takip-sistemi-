@@ -1,0 +1,183 @@
+{
+ "zaman": "2026-12-25 01:13",
+ "toplam": 29,
+ "engellenen": 29,
+ "senaryolar": [
+  {
+   "ad": "Kontrol: kioskta geçerli QR, şubede, kendi telefonu",
+   "beklenen": "normal kayıt",
+   "gercek": "200 normal",
+   "ok": true
+  },
+  {
+   "ad": "Ekran görüntüsü: 2 dk önceki QR'ı okutmak",
+   "beklenen": "red",
+   "gercek": "200 reddedildi",
+   "ok": true
+  },
+  {
+   "ad": "Uydurma 8 haneli kod",
+   "beklenen": "red",
+   "gercek": "200 reddedildi",
+   "ok": true
+  },
+  {
+   "ad": "Çevrimdışı gibi gönderip kod='1'",
+   "beklenen": "red",
+   "gercek": "200 reddedildi",
+   "ok": true
+  },
+  {
+   "ad": "Çevrimdışı + doğru biçimde ama imzasız kod",
+   "beklenen": "red",
+   "gercek": "200 reddedildi",
+   "ok": true
+  },
+  {
+   "ad": "Çevrimdışı kayıt 10 dk sonra gönderiliyor",
+   "beklenen": "inceleme",
+   "gercek": "200 inceleme",
+   "ok": true
+  },
+  {
+   "ad": "Çevrimdışı kayıt 13 saat sonra (dünkü kod)",
+   "beklenen": "red",
+   "gercek": "200 reddedildi",
+   "ok": true
+  },
+  {
+   "ad": "İstemci 'gecikme=3 saat' gönderip girişi geçmişe atmaya çalışıyor",
+   "beklenen": "zaman = sunucu saati",
+   "gercek": "fark 0 sn",
+   "ok": true
+  },
+  {
+   "ad": "Başka şubenin QR'ını okutmak",
+   "beklenen": "red",
+   "gercek": "200 reddedildi",
+   "ok": true
+  },
+  {
+   "ad": "Aynı QR kodunu ikinci kez kullanmak",
+   "beklenen": "red",
+   "gercek": "200 reddedildi",
+   "ok": true
+  },
+  {
+   "ad": "Bozuk veri (şube='abc', lat='nan', tür='<script>')",
+   "beklenen": "red, sunucu hatası yok",
+   "gercek": "200 reddedildi",
+   "ok": true
+  },
+  {
+   "ad": "Konum izni kapatılarak okutma",
+   "beklenen": "inceleme",
+   "gercek": "200 inceleme",
+   "ok": true
+  },
+  {
+   "ad": "Arkadaşın gönderdiği canlı kodu evden okutmak (5 km uzak)",
+   "beklenen": "inceleme",
+   "gercek": "200 inceleme",
+   "ok": true
+  },
+  {
+   "ad": "Arkadaşı onun hesabıyla kendi telefonundan okutuyor",
+   "beklenen": "inceleme",
+   "gercek": "200 inceleme",
+   "ok": true
+  },
+  {
+   "ad": "Cihaz çerezini elle uydurmak",
+   "beklenen": "inceleme",
+   "gercek": "200 inceleme",
+   "ok": true
+  },
+  {
+   "ad": "Eski /api/demo-kod ucundan geçerli kodu almak",
+   "beklenen": "404 (uç yok)",
+   "gercek": "404",
+   "ok": true
+  },
+  {
+   "ad": "Kiosk QR'ını evden / çalışan oturumuyla almak (/api/kiosk/1)",
+   "beklenen": "403",
+   "gercek": "403, 403",
+   "ok": true
+  },
+  {
+   "ad": "Kontrol: yöneticinin yetkilendirdiği kiosk QR alabiliyor",
+   "beklenen": "200 + imzalı adres",
+   "gercek": "200",
+   "ok": true
+  },
+  {
+   "ad": "Çalışanın kendi telefonunu kiosk yapmaya çalışması",
+   "beklenen": "izin yok",
+   "gercek": "302",
+   "ok": true
+  },
+  {
+   "ad": "Herkesin canlı durumunu girişsiz / çalışan olarak okumak (/api/canli)",
+   "beklenen": "401",
+   "gercek": "401, 401",
+   "ok": true
+  },
+  {
+   "ad": "Yönetici önizlemesinden çalışan adına kayıt / izin oluşturmak",
+   "beklenen": "403 / engellendi",
+   "gercek": "403, 302",
+   "ok": true
+  },
+  {
+   "ad": "Çalışanın yönetici sayfalarını açması / kendi iznini onaylaması",
+   "beklenen": "girişe yönlendirilir",
+   "gercek": "302, 302, 302, 302",
+   "ok": true
+  },
+  {
+   "ad": "Herkesin bildiği eski PIN (1234) ile giriş",
+   "beklenen": "giriş yok",
+   "gercek": "200",
+   "ok": true
+  },
+  {
+   "ad": "5 yanlış denemeden sonra doğru kodla giriş",
+   "beklenen": "hesap kilitli",
+   "gercek": "200",
+   "ok": true
+  },
+  {
+   "ad": "PIN olarak 1234 belirlemek",
+   "beklenen": "kabul edilmez",
+   "gercek": "200",
+   "ok": true
+  },
+  {
+   "ad": "İlk giriş kodunu PIN belirlendikten sonra tekrar kullanmak",
+   "beklenen": "giriş yok",
+   "gercek": "200",
+   "ok": true
+  },
+  {
+   "ad": "Oturum çerezi sabit, herkesin bildiği anahtarla imzalanıyor mu",
+   "beklenen": "rastgele anahtar",
+   "gercek": "rastgele",
+   "ok": true
+  },
+  {
+   "ad": "Cihaz / oturum çerezini JavaScript ile çalmak (HttpOnly, SameSite)",
+   "beklenen": "HttpOnly + SameSite",
+   "gercek": "uygun",
+   "ok": true
+  },
+  {
+   "ad": "Kontrol: 10 normal okutmada yanlış alarm",
+   "beklenen": "0",
+   "gercek": "0",
+   "ok": true
+  }
+ ],
+ "temiz_toplam": 10,
+ "yanlis_alarm": 0
+}

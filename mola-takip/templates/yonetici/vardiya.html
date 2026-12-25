@@ -1,0 +1,89 @@
+{% extends "base_yonetici.html" %}
+{% block baslik %}Vardiya planı{% endblock %}
+{% macro tip(v) %}{{ 'S' if v.baslangic < '10:00' else ('K' if v.baslangic >= '13:00' else 'A') }}{% endmacro %}
+{% block icerik %}
+<div class="ust">
+  <div><a href="{{ url_for('yonetici.ana') }}">← Ana ekran</a>
+    <h1>Vardiya planı · {{ tarih_tr(gunler[0]) }} – {{ tarih_tr(gunler[-1]) }}</h1>
+    <div class="alt-yazi">Şube: {{ aktif_sube.ad }} · {{ 'Taslak var, henüz yayınlanmadı' if taslak else 'Yayınlandı, çalışanların telefonunda' }}</div></div>
+  <div class="btn-grup" style="flex:none">
+    <a class="btn" href="?hafta={{ onceki }}">← Önceki hafta</a>
+    <a class="btn" href="?hafta={{ sonraki }}">Sonraki hafta →</a>
+    <form method="post" action="{{ url_for('yonetici.vardiya_kopyala') }}" onsubmit="return confirm('Bu haftanın planı silinip geçen haftanınki kopyalanacak. Devam?')"><input type="hidden" name="hafta" value="{{ pzt }}"><button class="btn">Geçen haftayı kopyala</button></form>
+    <form method="post" action="{{ url_for('yonetici.vardiya_yayinla') }}"><input type="hidden" name="hafta" value="{{ pzt }}"><button class="btn ana" {{ 'disabled' if not taslak }}>Yayınla ve çalışanlara gönder</button></form>
+  </div>
+</div>
+<div class="satir">
+  <section class="kart genis">
+    <div class="tablo-kutu">
+    <table class="t" style="min-width:760px">
+      <thead><tr><th scope="col" style="width:16%">Çalışan</th>{% for g in gunler %}<th scope="col" style="width:12%;{{ 'color:var(--ana)' if g == bugun }}">{{ tarih_tr(g) }}{{ ' · bugün' if g == bugun }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for c in calisanlar %}
+        <tr>
+          <th scope="row"><div style="font-weight:600">{{ c.ad }} {{ c.soyad }}</div>
+            <div style="font-size:12px;font-weight:{{ 600 if saat_t[c.id] > 45 else 400 }};color:{{ 'var(--sari)' if saat_t[c.id] > 45 else 'var(--soluk)' }}">{{ c.rol }} · {{ '%g'|format(saat_t[c.id]) }} sa{{ ' ⚠' if saat_t[c.id] > 45 }}</div></th>
+          {% for g in gunler %}{% set v = tablo.get((c.id, g)) %}{% set iz = izin_t.get((c.id, g)) %}
+          <td><a href="#form" class="hucre" data-c="{{ c.id }}" data-t="{{ g }}" data-b="{{ v.baslangic if v else '10:00' }}" data-e="{{ v.bitis if v else '18:00' }}" style="text-decoration:none">
+            {% if iz and iz[0].tur in ('gunluk','hastalik') %}<span class="vh izin">{{ 'Hasta' if iz[0].tur == 'hastalik' else 'İzinli' }}</span>
+            {% elif v %}<span class="vh {{ tip(v) }} {{ 'taslak' if not v.yayinlandi }}" title="{{ 'Taslak' if not v.yayinlandi }}">{{ v.baslangic[:2] }}–{{ v.bitis[:2] }}{% if iz %} <small style="font-weight:400">· izin {{ iz[0].baslangic[:2] }}</small>{% endif %}</span>
+            {% else %}<span class="vh bos">Tatil</span>{% endif %}
+          </a></td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><th scope="row">Kişi sayısı</th>{% for n in kisi %}<td><b style="color:{{ 'var(--kirmizi)' if n < aktif_sube.min_personel else 'var(--yesil)' }}">{{ n }} kişi</b></td>{% endfor %}</tr></tfoot>
+    </table>
+    </div>
+    <div class="lejant" style="margin-top:12px">
+      <span><i style="background:#DBEAFE;border:1px solid #93C5FD"></i>Sabah 08–16</span><span><i style="background:#E0F2FE;border:1px solid #7DD3FC"></i>Ara 10–18</span>
+      <span><i style="background:#EDE9FE;border:1px solid #C4B5FD"></i>Akşam 14–22</span><span><i style="border:2px dashed #93C5FD"></i>Taslak</span><span class="alt-yazi">Bir hücreye tıklayınca sağdaki forma gelir.</span>
+    </div>
+  </section>
+  <section class="dar">
+    <form class="kart form-izgara" method="post" action="{{ url_for('yonetici.vardiya_ekle') }}" id="form">
+      <h2 style="margin:0">Vardiya ekle / düzenle</h2>
+      <label class="alan">Çalışan<select name="calisan" id="f-c">{% for c in calisanlar %}<option value="{{ c.id }}">{{ c.ad }} {{ c.soyad }} · {{ c.rol }}</option>{% endfor %}</select></label>
+      <label class="alan">Gün<select name="tarih" id="f-t">{% for g in gunler %}<option value="{{ g }}">{{ tarih_tr(g, True) }}</option>{% endfor %}</select></label>
+      <div class="izgara i2" style="gap:10px">
+        <label class="alan">Başlangıç<input type="time" name="baslangic" id="f-b" value="10:00" step="1800"></label>
+        <label class="alan">Bitiş<input type="time" name="bitis" id="f-e" value="18:00" step="1800"></label>
+      </div>
+      <div class="btn-grup"><button class="btn ana">Kaydet</button><button class="btn kirmizi" formaction="{{ url_for('yonetici.vardiya_sil') }}">Sil</button></div>
+    </form>
+    <div class="kart">
+      <h2>Otomatik kontroller</h2>
+      {% for k in kontroller[:7] %}
+        <div style="font-size:14px;padding:8px 0;{{ 'border-top:1px solid var(--cizgi2)' if not loop.first }};line-height:1.4"><span style="font-weight:600;color:{{ {'tamam':'var(--yesil)','uyari':'var(--sari)','eksik':'var(--kirmizi)'}[k.seviye] }}">{{ {'tamam':'Tamam','uyari':'Uyarı','eksik':'Eksik'}[k.seviye] }}</span> · {{ k.mesaj }}</div>
+      {% endfor %}
+      {% if kontroller|length > 7 %}<div class="alt-yazi" style="margin-top:6px">+{{ kontroller|length - 7 }} kontrol daha</div>{% endif %}
+    </div>
+    <div class="kart">
+      <h2>Takas ve vardiya teklifleri</h2>
+      {% for t in takaslar %}
+        <div style="font-size:14px;padding:8px 0;border-top:1px solid var(--cizgi2)">
+          <b>{{ t.a_ad }} → {{ t.b_ad }}</b> · {{ tarih_tr(t.tarih) }}
+          {% if t.durum == 'kabul' %}<div class="btn-grup" style="margin-top:8px">
+            <form method="post" action="{{ url_for('yonetici.takas_karar', tid=t.id, karar='onay') }}"><button class="btn ana kucuk tam">Onayla</button></form>
+            <form method="post" action="{{ url_for('yonetici.takas_karar', tid=t.id, karar='red') }}"><button class="btn kirmizi kucuk tam">Reddet</button></form></div>
+          {% else %}<span class="cip beklemede" style="font-size:11px">{{ t.b_ad }} henüz kabul etmedi</span>{% endif %}
+        </div>
+      {% endfor %}
+      {% for t in teklifler %}
+        <div style="font-size:14px;padding:8px 0;border-top:1px solid var(--cizgi2)">Boşalan vardiya {{ tarih_tr(t.tarih) }} {{ t.baslangic }}–{{ t.bitis }} ({{ ad.get(t.yerine_id) }}):
+          {% if t.alan_id %}<span class="cip onaylandi">{{ ad.get(t.alan_id) }} aldı</span>{% else %}<span class="cip beklemede">teklif açık</span>{% endif %}</div>
+      {% endfor %}
+      {% if not takaslar and not teklifler %}<div class="alt-yazi">Bekleyen takas veya teklif yok. Çalışanlar telefonlarından takas isteyebilir; biri "Bugün gelemiyorum" derse boşalan vardiya uygun arkadaşlarına teklif edilir.</div>{% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block js %}
+<script>
+document.querySelectorAll('.hucre').forEach(a => a.addEventListener('click', () => {
+  document.getElementById('f-c').value = a.dataset.c; document.getElementById('f-t').value = a.dataset.t;
+  document.getElementById('f-b').value = a.dataset.b; document.getElementById('f-e').value = a.dataset.e;
+}));
+</script>
+{% endblock %}

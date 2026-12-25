@@ -1,0 +1,28 @@
+{% extends "base_calisan.html" %}
+{% block baslik %}Bildirimler{% endblock %}
+{% block ust %}<a href="{{ url_for('calisan.ana') }}">← Geri</a><h1>Bildirimler</h1>{% endblock %}
+{% block icerik %}
+{% for t in teklifler %}
+<div class="not-kutu sari" id="teklif{{ t.id }}">
+  <b>Boşalan vardiya:</b> {{ tarih_tr(t.tarih) }} {{ t.baslangic }}–{{ t.bitis }} ({{ t.k_ad }} gelemiyor). Alır mısın?
+  <form method="post" action="{{ url_for('calisan.teklif_al', tid=t.id) }}" style="margin-top:8px"><button class="btn ana kucuk">Vardiyayı al</button></form>
+</div>
+{% endfor %}
+{% for t in takaslar %}
+<div class="not-kutu mavi">
+  <b>{{ t.a_ad }} {{ t.a_soyad[0] }}.</b> {{ tarih_tr(t.tarih) }} vardiyasını sana vermek istiyor.{% if t.mesaj %} "{{ t.mesaj }}"{% endif %}
+  <div class="btn-grup" style="margin-top:8px">
+    <form method="post" action="{{ url_for('calisan.takas_karar', tid=t.id, karar='kabul') }}"><button class="btn ana kucuk tam">Kabul et</button></form>
+    <form method="post" action="{{ url_for('calisan.takas_karar', tid=t.id, karar='red') }}"><button class="btn kucuk tam">Reddet</button></form>
+  </div>
+</div>
+{% endfor %}
+<div class="kart sik">
+  {% for b in bildirimler %}
+    <div style="padding:10px 0;border-top:1px solid var(--cizgi2);font-size:14px;{{ 'font-weight:600' if not b.okundu }}">
+      {% if b.link %}<a href="{{ b.link }}" style="color:var(--yazi);text-decoration:none">{{ b.mesaj }}</a>{% else %}{{ b.mesaj }}{% endif %}
+      <div class="alt-yazi" style="font-weight:400;font-size:12px">{{ tarih_tr(b.zaman) }} {{ b.zaman[11:16] }}</div>
+    </div>
+  {% else %}<div class="alt-yazi">Bildirim yok.</div>{% endfor %}
+</div>
+{% endblock %}

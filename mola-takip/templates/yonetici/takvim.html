@@ -1,0 +1,62 @@
+{% extends "base_yonetici.html" %}
+{% block baslik %}Yoğunluk takvimi{% endblock %}
+{% block icerik %}
+<div class="ust">
+  <div><a href="{{ url_for('yonetici.ana') }}">← Ana ekran</a><h1>Yoğunluk takvimi · {{ tarih_tr(isi[0].tarih) }} – {{ tarih_tr(isi[-1].tarih) }}</h1>
+  <div class="alt-yazi">Yoğunluk motoru: beklenen müşteri ÷ (o saatteki personel × kişi başı kapasite). Vardiya ve onaylı izinler hesaba katılır.</div></div>
+  <div class="btn-grup" style="flex:none"><a class="btn" href="?hafta={{ onceki }}">← Önceki</a><a class="btn" href="?hafta={{ sonraki }}">Sonraki →</a></div>
+</div>
+<div class="satir">
+  <section class="kart genis">
+    <div class="baslik-satir"><h2>Haftalık ısı haritası</h2>
+      <div class="lejant"><span><i style="background:#84CC16"></i>Rahat · izin otomatik</span><span><i style="background:#FACC15"></i>Normal · yönetici bakar</span><span><i style="background:#EA580C"></i>Yoğun · izin kapalı</span></div></div>
+    <div class="tablo-kutu">
+    <div class="isi">
+      <span></span>{% for h in saatler %}<span class="h">{{ '%02d'|format(h) }}</span>{% endfor %}
+      {% for g in isi %}
+        <div class="g">{{ tarih_tr(g.tarih) }}<small>{{ g.not or ('bugün' if g.tarih == bugun else '') }}</small></div>
+        {% for s in g.saatler %}<div class="c {{ 'bugun' if g.tarih == bugun }}" style="background:{{ {'yesil':'#84CC16','sari':'#FACC15','kirmizi':'#EA580C'}[s.seviye] }}" title="{{ s.musteri }} müşteri · {{ s.personel }} personel · kasada {{ s.kasa }}">{{ s.personel }}</div>{% endfor %}
+      {% endfor %}
+    </div>
+    </div>
+    <div class="alt-yazi" style="margin-top:10px">Kutulardaki sayı o saatte çalışan personel. Üstüne gelince müşteri tahmini görünür.</div>
+  </section>
+  <section class="dar">
+    <div class="kart" style="background:#1C1917;color:#FAF8F3;border-color:#1C1917">
+      <h2 style="margin-bottom:4px">Ne olursa?</h2>
+      <div style="font-size:13px;color:#D6D3D1">İzin vermeden önce dene</div>
+      <form id="no" class="form-izgara" style="margin-top:12px">
+        <select name="tarih">{% for g in isi %}<option value="{{ g.tarih }}" {{ 'selected' if loop.index == 5 }}>{{ tarih_tr(g.tarih, True) }}</option>{% endfor %}</select>
+        <div class="izgara i3" style="gap:8px">
+          <select name="baslangic">{% for h in saatler %}<option {{ 'selected' if h == 17 }}>{{ '%02d'|format(h) }}:00</option>{% endfor %}</select>
+          <select name="bitis">{% for h in saatler[1:] + [22] %}<option {{ 'selected' if h == 20 }}>{{ '%02d'|format(h) }}:00</option>{% endfor %}</select>
+          <select name="kisi">{% for n in range(1, 5) %}<option value="{{ n }}" {{ 'selected' if n == 2 }}>{{ n }} kişi</option>{% endfor %}</select>
+        </div>
+        <button class="btn tam" type="submit">Hesapla</button>
+      </form>
+      <div id="no-sonuc" style="margin-top:12px;font-size:14px;line-height:1.5;color:#FED7AA"></div>
+    </div>
+    <div class="kart">
+      <h2>Gelecek hafta personel ihtiyacı</h2>
+      {% for t in tahmin[:8] %}
+        <div style="font-size:14px;padding:8px 0;{{ 'border-top:1px solid var(--cizgi2)' if not loop.first }}"><b>{{ tarih_tr(t.tarih) }} {{ '%02d'|format(t.baslangic) }}:00–{{ '%02d'|format(t.bitis) }}:00</b> · {{ t.eksik }} kişi eksik</div>
+      {% else %}<div class="alt-yazi">Gelecek hafta planında eksik görünmüyor.</div>{% endfor %}
+      <div class="alt-yazi" style="margin-top:8px">Tahmin: geçmiş müşteri profili + gelecek haftanın (taslak dahil) vardiyası.</div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block js %}
+<script>
+const AD = { yesil: 'rahat', sari: 'normal', kirmizi: 'yoğun' };
+document.getElementById('no').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  const r = await (await fetch('/api/ne-olursa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f) })).json();
+  const once = r.once.map(s => `${s.saat}:00 ${s.personel} kişi (${AD[s.seviye]})`).join(', ');
+  const sonra = r.sonra.map(s => `${s.saat}:00 ${s.personel} kişi (${AD[s.seviye]})`).join(', ');
+  document.getElementById('no-sonuc').innerHTML = `<div style="color:#E7E5E4">Şu an: ${once}</div><div style="margin-top:6px">→ ${r.cikan.join(', ') || f.kisi + ' kişi'} izinli olursa: ${sonra}</div>
+    <div style="margin-top:8px;font-weight:700">Sonuç: ${AD[r.sonuc]}. ${r.sonuc === 'kirmizi' ? 'Bu izinleri vermek önerilmez.' : r.sonuc === 'sari' ? 'Verilebilir ama sıkışık olur.' : 'Rahatça verilebilir.'}</div>`;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base_yonetici.html" %}
+{% block baslik %}Raporlar{% endblock %}
+{% block icerik %}
+<div class="ust">
+  <div><a href="{{ url_for('yonetici.ana') }}">← Ana ekran</a><h1>Haftalık rapor · {{ tarih_tr(r.pzt) }} haftası</h1>
+  <div class="alt-yazi">Rapor ajanı haftanın verisinden özet yazar. Adalet göstergesi ve fazla mesai özeti de buradadır.</div></div>
+  <a class="btn ana" href="{{ url_for('yonetici.puantaj') }}">Geçen haftanın puantajını indir (Excel / CSV)</a>
+</div>
+<section class="izgara i4">
+  <div class="kart stat"><div class="e">Mola sayısı</div><div class="d">{{ r.bu.mola }}</div><div class="n">Ortalama {{ r.bu.ort_dk }} dk</div></div>
+  <div class="kart stat {{ 'kirmizi' if r.bu.asim_oran > 15 else 'sari' if r.bu.asim > 0 else 'yesil' }}"><div class="e">Süre aşımı</div><div class="d">{{ r.bu.asim }}</div><div class="n">%{{ r.bu.asim_oran }} · geçen hafta {{ r.once.asim }}</div></div>
+  <div class="kart stat yesil"><div class="e">Otomatik onaylanan izin</div><div class="d">{{ r.bu.oto }}</div><div class="n">Yöneticiye {{ r.bu.bekleyen + r.bu.onay }} talep düştü</div></div>
+  <div class="kart stat"><div class="e">Şüpheli kayıt</div><div class="d">{{ r.bu.supheli }}</div><div class="n">İncelemeye alındı</div></div>
+</section>
+<div class="satir">
+  <section class="genis" style="display:flex;flex-direction:column;gap:16px">
+    <div class="kart">
+      <h2>Rapor ajanı diyor ki</h2>
+      {% for p in r.paragraflar %}<p style="margin:0 0 10px;line-height:1.6;color:var(--yazi2)">{{ p }}</p>{% endfor %}
+      <div class="alt-yazi">Bu metin kural tabanlıdır: sayılar doğrudan veritabanından hesaplanır.</div>
+      <div style="margin-top:10px"><button class="btn kucuk" type="button" id="ozet-btn">Yerel LLM ile kısa özet yazdır</button></div>
+      <div id="ozet" class="gizli" style="margin-top:10px"></div>
+    </div>
+    <div class="kart">
+      <div class="baslik-satir"><h2>Son 7 gün molalar</h2><div class="lejant"><span><i style="background:#BFDBFE"></i>Toplam mola</span><span><i class="r-kirmizi"></i>Süre aşımı</span></div></div>
+      {% set mx = (gunluk|map(attribute='toplam')|max) or 1 %}
+      <div class="grafik">
+        {% for g in gunluk %}<div class="s"><span style="font-weight:600;color:var(--yazi)">{{ g.toplam }}</span><div class="b" style="height:{{ (g.toplam / mx * 100)|round }}%"><i style="height:{{ (g.asim / (g.toplam or 1) * 100)|round }}%"></i></div><span>{{ tarih_tr(g.tarih) }}</span></div>{% endfor %}
+      </div>
+    </div>
+    <div class="kart">
+      <h2>Fazla mesai ve ücret özeti</h2>
+      <div class="tablo-kutu"><table class="t">
+        <thead><tr><th style="width:30%">Çalışan</th><th style="width:20%">Bu hafta planlı</th><th style="width:20%">Geçen hafta fiili</th><th style="width:15%">Fazla mesai</th><th style="width:15%">Fazla mesai ücreti</th></tr></thead>
+        <tbody>{% for m in r.mesai %}<tr><th scope="row">{{ m.ad }}</th>
+          <td style="{{ 'color:var(--sari);font-weight:700' if m.planli > 45 }}">{{ '%g'|format(m.planli) }} sa</td><td>{{ m.fiili }} sa</td><td>{{ m.fazla }} sa</td>
+          <td>{{ '{:,}'.format(m.fazla_ucret).replace(',', '.') }} ₺</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <div class="alt-yazi" style="margin-top:8px">Saatlik ücret {{ r.ucret }} ₺ (Ayarlar'dan değişir). 45 saati aşan çalışma %50 zamlı hesaplanır (İş Kanunu Md. 41).</div>
+    </div>
+  </section>
+  <section class="dar">
+    <div class="kart">
+      <h2>Adalet göstergesi</h2>
+      <div class="alt-yazi" style="margin-bottom:8px">Son 4 hafta sonunun kaçında çalıştı?</div>
+      {% for a in r.adalet %}
+        <div style="display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px">
+          <span style="width:90px">{{ a.ad }}</span>
+          <div class="cubuk" style="flex:1"><i style="width:{{ a.hafta_sonu * 25 }}%;background:{{ 'var(--g-kirmizi)' if a.hafta_sonu >= 4 else 'var(--g-sari)' if a.hafta_sonu == 3 else 'var(--g-yesil)' }}"></i></div>
+          <b style="width:28px;text-align:right">{{ a.hafta_sonu }}/4</b>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="kart">
+      <h2>Şube karşılaştırması</h2>
+      <div class="alt-yazi" style="margin-bottom:8px">Geçen hafta · bölge müdürü görünümü</div>
+      <table class="t"><thead><tr><th>Şube</th><th>Mola</th><th>Aşım</th><th>Oto. izin</th><th>Şüpheli</th></tr></thead>
+      <tbody>{% for k in karsilastirma %}<tr><th scope="row">{{ k.ad }}<div class="alt-yazi" style="font-weight:400">{{ k.personel }} kişi</div></th><td>{{ k.mola }}</td><td>%{{ k.asim_oran }}</td><td>{{ k.oto }}</td><td>{{ k.supheli }}</td></tr>{% endfor %}</tbody></table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+document.getElementById('ozet-btn').onclick = async function () {
+  const el = document.getElementById('ozet'); el.className = 'not-kutu sari'; el.textContent = 'Yerel model özet yazıyor (bilgisayara göre 10–60 sn)…'; this.disabled = true;
+  try {
+    const r = await (await fetch('/yonetici/raporlar/ozet', { method: 'POST' })).json();
+    el.textContent = '';
+    if (!r.metin) { el.textContent = r.mesaj || r.hata || 'Özet alınamadı.'; return; }
+    el.className = 'not-kutu ' + (r.tutarli ? 'yesil' : 'kirmizi');
+    const b = document.createElement('div'); b.textContent = r.metin; el.appendChild(b);
+    const n = document.createElement('div'); n.className = 'alt-yazi'; n.style.marginTop = '6px';
+    n.textContent = r.tutarli ? ('Sayı denetimi: özetteki bütün sayılar raporda var ✓ · ' + r.model)
+                              : ('Sayı denetimi BAŞARISIZ: raporda olmayan sayılar var (' + r.uydurulan.join(', ') + '). Bu özete güvenme, yukarıdaki metni kullan.');
+    el.appendChild(n);
+  } catch (e) { el.textContent = 'Özet alınamadı.'; } finally { this.disabled = false; }
+};
+</script>
+{% endblock %}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiosk yetkisi · {{ s.ad }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<div class="giris-kap">
+  <div class="kart form-izgara" style="max-width:480px;width:100%">
+    <h1 style="margin:0;font-size:22px">Bu cihaz kiosk değil</h1>
+    <p style="margin:0">QR kodu yalnızca yöneticinin yetkilendirdiği kiosk ekranında gösterilir. Böylece kodu başka bir bilgisayardan ya da evden açıp okutmak mümkün olmaz.</p>
+    {% if yonetici %}
+    <form method="post" action="{{ url_for('api.kiosk_yetkilendir', sid=s.id) }}" class="form-izgara">
+      <label class="alan">Kiosk adı<input name="ad" value="{{ s.ad }} giriş kiosku" maxlength="40"></label>
+      <button class="btn ana">Bu cihazı {{ s.ad }} şubesinin kiosku yap</button>
+    </form>
+    <p class="alt-yazi" style="margin:0">Yetkiyi sonradan Ayarlar › Kiosk cihazları bölümünden kaldırabilirsin.</p>
+    {% else %}
+    <p class="alt-yazi" style="margin:0">Yetkilendirmek için bu cihazda önce <a href="{{ url_for('giris.giris') }}">yönetici olarak giriş yap</a>, sonra bu sayfayı yeniden aç.</p>
+    {% endif %}
+  </div>
+</div>
+</body>
+</html>

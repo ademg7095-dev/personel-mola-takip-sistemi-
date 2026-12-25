@@ -1,0 +1,49 @@
+{% extends "base_yonetici.html" %}
+{% block baslik %}İzin talepleri{% endblock %}
+{% block icerik %}
+<div><a href="{{ url_for('yonetici.ana') }}">← Ana ekran</a><h1>İzin talepleri</h1>
+<div class="alt-yazi">İzin Değerlendirme ajanı her talebi yoğunluk motoru ve kurallara göre ön değerlendirir. Rahat saatlerdeki talepler otomatik onaylanır (Ayarlar'dan kapatılabilir); otomatik onayları "Otomatik onaylananlar" listesinden gerekçesiyle görüp geri alabilirsin. Nihai karar her zaman sende.</div></div>
+<section class="izgara i4">
+  <div class="kart stat yesil"><div class="e">Otomatik onay</div><div class="d">{{ sayilar.get('otomatik_onay', 0) }}</div><div class="n">Yöneticiye sorulmadan</div></div>
+  <div class="kart stat sari"><div class="e">Senin kararın</div><div class="d">{{ sayilar.get('beklemede', 0) }}</div><div class="n">Normal yoğunluktaki talepler</div></div>
+  <div class="kart stat"><div class="e">Onaylandı</div><div class="d">{{ sayilar.get('onaylandi', 0) }}</div><div class="n">Yönetici onayıyla</div></div>
+  <div class="kart stat"><div class="e">Reddedildi</div><div class="d">{{ sayilar.get('reddedildi', 0) }}</div><div class="n">Yoğun saat veya bakiye</div></div>
+</section>
+<div class="sekmeler">
+  {% for k, ad in [('bekleyen','Bekleyenler'),('otomatik','Otomatik onaylananlar'),('hepsi','Hepsi')] %}<a href="?filtre={{ k }}" class="{{ 'aktif' if filtre == k }}">{{ ad }}</a>{% endfor %}
+</div>
+<section class="kart">
+  <div class="tablo-kutu">
+  <table class="t">
+    <thead><tr><th style="width:18%">Çalışan</th><th style="width:16%">Ne zaman</th><th style="width:12%">Gerekçe</th><th style="width:30%">Ajan önerisi</th><th style="width:10%">Durum</th><th style="width:14%">Karar</th></tr></thead>
+    <tbody>
+    {% for i in izinler %}
+      <tr>
+        <th scope="row"><div style="font-weight:600">{{ i.ad }} {{ i.soyad }}</div><div class="alt-yazi" style="font-weight:400">{{ i.rol }} · {{ i.tur }}</div></th>
+        <td>{{ tarih_tr(i.tarih) }}<br><span class="alt-yazi">{{ i.baslangic or 'Tüm gün' }}{% if i.bitis %}–{{ i.bitis }}{% endif %}</span></td>
+        <td>{{ i.gerekce or '—' }}</td>
+        <td style="font-size:13px;color:var(--yazi2)">{% if i.seviye %}<span class="cip {{ i.seviye }}" style="font-size:11px;padding:2px 7px">{{ SEVIYE_AD[i.seviye] }}</span> {% endif %}{{ i.ajan_onerisi }}</td>
+        <td><span class="cip {{ i.durum }}">{{ IZIN_DURUM_AD[i.durum] }}</span></td>
+        <td>
+          {% if i.durum == 'beklemede' %}
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <form method="post" action="{{ url_for('yonetici.izin_karar', iid=i.id, karar='onay') }}"><button class="btn ana kucuk">Onayla</button></form>
+            <form method="post" action="{{ url_for('yonetici.izin_karar', iid=i.id, karar='oner') }}"><button class="btn kucuk">Saat öner</button></form>
+            <form method="post" action="{{ url_for('yonetici.izin_karar', iid=i.id, karar='red') }}"><button class="btn kirmizi kucuk">Reddet</button></form>
+          </div>
+          {% elif i.durum == 'otomatik_onay' %}
+          <form method="post" action="{{ url_for('yonetici.izin_geri_al', iid=i.id) }}" onsubmit="const n=prompt('Geri alma nedeni (çalışana gider):','Yoğunluk değişti'); if(n===null) return false; this.neden.value=n;">
+            <input type="hidden" name="neden"><button class="btn kucuk">Geri al</button></form>
+          <div class="alt-yazi" style="margin-top:4px">Kural motoru onayladı</div>
+          {% elif i.karar_kaynagi == 'yonetici' %}<span class="alt-yazi">Yönetici: {{ 'onay' if i.yonetici_karari == 'onay' else 'red' }}</span>
+          {% elif i.karar_kaynagi == 'simulasyon' %}<span class="alt-yazi">Demo verisi (yönetici kararı değil)</span>
+          {% else %}<span class="alt-yazi">Kural motoru</span>{% endif %}
+          {% if i.gerekce_kaynagi == 'llm' %}<div class="alt-yazi" style="margin-top:4px">Açıklama metnini yerel LLM yazdı</div>{% endif %}
+        </td>
+      </tr>
+    {% else %}<tr><td colspan="6" class="alt-yazi">Bu listede talep yok.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

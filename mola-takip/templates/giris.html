@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr" data-tema="{{ 'koyu' if tema == 'koyu' else 'acik' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giriş · Mola Takip</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1D4ED8">
+<link rel="icon" href="{{ url_for('static', filename='img/ikon.svg') }}">
+</head>
+<body>
+<div class="giris-kap">
+<div class="giris-kutu">
+  <section class="giris-tanit">
+    <div style="display:flex;align-items:center;gap:12px"><div class="logo-k" style="background:#fff;color:#1D4ED8">MT</div><b style="font-size:22px">Mola Takip Sistemi</b></div>
+    <p>QR tabanlı mola, izin ve vardiya yönetimi. Çalışan, iş yerinin o anki yoğunluğu uygunsa yöneticiye sormadan izin alabilir; yoğun saatlerde karar yöneticiye düşer.</p>
+    <ul style="margin:0;padding-left:18px;font-size:14px">
+      <li>Dinamik QR ile hileye dayanıklı giriş-çıkış ve mola</li>
+      <li>Yoğunluk motoru ile otomatik izin ve mola sırası</li>
+      <li>4 yapay zekâ ajanı (son karar yöneticide)</li>
+      <li>İş Kanunu'na göre mola, izin ve fazla mesai kuralları</li>
+    </ul>
+    <div style="margin-top:auto;font-size:13px;color:#DBEAFE">Çalışan numarası ve ilk giriş kodu yöneticiden alınır (Yönetici › Personel). Kiosk QR ekranı: <a href="{{ url_for('api.kiosk') }}" style="color:#fff">/kiosk</a></div>
+  </section>
+  <section class="kart" style="display:flex;flex-direction:column;gap:14px">
+    <div class="sekmeler">
+      <a href="?sekme=yonetici" class="{{ 'aktif' if sekme == 'yonetici' }}">Yönetici</a>
+      <a href="?sekme=calisan" class="{{ 'aktif' if sekme == 'calisan' }}">Çalışan</a>
+    </div>
+    {% if hata %}<div class="not-kutu kirmizi">{{ hata }}</div>{% endif %}
+    {% if sekme == 'calisan' %}
+    <form method="post" class="form-izgara" id="cform">
+      <input type="hidden" name="tur" value="calisan">
+      <label class="alan">Çalışan numaran<input name="no" inputmode="numeric" autocomplete="username" required maxlength="10" value="{{ request.form.no or '' }}"></label>
+      <label class="alan">PIN (ilk girişte yöneticinin verdiği kod)<input type="password" name="pin" inputmode="numeric" autocomplete="current-password" required maxlength="10"></label>
+      <button class="btn ana">Giriş yap</button>
+      <p class="alt-yazi" style="margin:0">İlk girişte kendi PIN'ini belirlersin ve bu telefon hesabına bağlanır. Başka telefondan yapılan okutmalar incelemeye düşer. 5 hatalı denemede hesap 10 dakika kilitlenir.</p>
+    </form>
+    {% else %}
+    <form method="post" class="form-izgara">
+      <input type="hidden" name="tur" value="yonetici">
+      <label class="alan">Kullanıcı adı<input name="kullanici" required autocomplete="username"></label>
+      <label class="alan">Şifre<input type="password" name="sifre" required autocomplete="current-password"></label>
+      <button class="btn ana">Yönetici paneline gir</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+</div>
+<script>
+</script>
+</body>
+</html>

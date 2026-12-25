@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiosk · {{ s.ad }} · Mola Takip</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<main class="kiosk">
+  <div><div style="font-size:14px;color:#94A3B8;letter-spacing:.08em;text-transform:uppercase">Mahalle Market · {{ s.ad }} şubesi</div>
+  <h1>Giriş · Mola · Çıkış için okut</h1></div>
+  <div class="qr" id="qr" role="img" aria-label="Dinamik QR kod"></div>
+  <div class="sayac"><i id="sayac" style="width:100%"></i></div>
+  <p>Kod her 20 saniyede yenilenir (<b id="kalan">20</b> sn kaldı). Ekran görüntüsü çalışmaz.</p>
+  <p style="font-size:15px;color:#94A3B8">Kamera çalışmıyorsa elle gir: <b class="kod-buyuk" id="elle" style="color:#E2E8F0">········</b></p>
+</main>
+<script>
+async function yenile() {
+  try {
+    const r = await fetch('/api/kiosk/{{ s.id }}');
+    if (r.status === 403) { location.reload(); return; }
+    const d = await r.json();
+    document.getElementById('elle').textContent = d.kod.slice(0, 4) + ' ' + d.kod.slice(4);
+    document.getElementById('qr').innerHTML = d.svg;
+    let k = d.kalan;
+    const s = document.getElementById('sayac'), y = document.getElementById('kalan');
+    s.style.transition = 'none'; s.style.width = (k / 20 * 100) + '%';
+    clearInterval(window._t);
+    window._t = setInterval(() => { k--; y.textContent = Math.max(k, 0); s.style.transition = 'width 1s linear'; s.style.width = Math.max(k, 0) / 20 * 100 + '%'; if (k <= 0) yenile(); }, 1000);
+    y.textContent = k;
+  } catch (e) { setTimeout(yenile, 3000); }
+}
+yenile();
+</script>
+</body>
+</html>

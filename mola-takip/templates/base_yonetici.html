@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr" data-tema="{{ 'koyu' if tema == 'koyu' else 'acik' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block baslik %}Mola Takip{% endblock %} · Mola Takip</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<link rel="icon" href="{{ url_for('static', filename='img/ikon.svg') }}">
+</head>
+<body>
+<div class="sayfa">
+<header class="ust">
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <a class="logo" href="{{ url_for('yonetici.ana') }}">
+      <div class="logo-k">MT</div>
+      <div><b>Mola Takip</b><div class="alt-yazi">Şube: {{ aktif_sube.ad }} · <span id="ust-tarih"></span></div></div>
+    </a>
+    {% block geri %}{% endblock %}
+  </div>
+  <div class="sag-arac">
+    <div class="kart sik" style="padding:6px 12px;display:flex;align-items:center;gap:10px">
+      <span class="alt-yazi" title="Simülasyon saati">{{ 'Demo saati' if saat_mod == 'demo' else 'Gerçek saat' }}</span>
+      <span class="saat-kutu" id="ust-saat">--:--</span>
+      <div class="hiz-btn" aria-label="Simülasyon hızı">
+        {% for h in [1, 5, 20] %}<button type="button" data-hiz="{{ h }}" class="{{ 'aktif' if saat_mod == 'demo' and saat_hiz == h else '' }}">{{ h }}x</button>{% endfor %}
+      </div>
+    </div>
+    <select onchange="location.href='/yonetici/sube/'+this.value" aria-label="Şube">
+      {% for s in subeler %}<option value="{{ s.id }}" {{ 'selected' if s.id == aktif_sube.id }}>{{ s.ad }} şubesi</option>{% endfor %}
+    </select>
+    <a class="btn" href="{{ url_for('yonetici.uyarilar') }}">Bildirimler {% if okunmamis %}<span class="rozet">{{ okunmamis }}</span>{% endif %}</a>
+    <a class="btn" href="{{ url_for('yonetici.personel') }}">Personel</a>
+    <a class="btn" href="{{ url_for('yonetici.ayarlar') }}">Ayarlar</a>
+    <a class="btn" href="{{ url_for('giris.cikis') }}">Çıkış</a>
+  </div>
+</header>
+{% with m = get_flashed_messages() %}{% for x in m %}<div class="flash">{{ x }}</div>{% endfor %}{% endwith %}
+{% block icerik %}{% endblock %}
+<footer class="alt-yazi" style="text-align:center;padding:10px 0">Mola Takip Sistemi · Yapay zekâ ajanları yalnızca öneri verir, son karar yöneticidedir · Kiosk: <a href="{{ url_for('api.kiosk', sid=aktif_sube.id) }}" target="_blank">QR ekranını aç</a></footer>
+</div>
+<script>
+const SUBE = {{ aktif_sube.id }};
+async function saatGuncelle() {
+  try {
+    const r = await fetch('/api/canli?sube=' + SUBE); const d = await r.json();
+    document.getElementById('ust-saat').textContent = d.saat.slice(0, 5);
+    document.getElementById('ust-tarih').textContent = d.tarih_tr;
+    window.dispatchEvent(new CustomEvent('canli', { detail: d }));
+  } catch (e) {}
+}
+saatGuncelle(); setInterval(saatGuncelle, 3000);
+document.querySelectorAll('.hiz-btn button').forEach(b => b.addEventListener('click', async () => {
+  await fetch('/api/saat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mod: 'demo', hiz: +b.dataset.hiz }) });
+  document.querySelectorAll('.hiz-btn button').forEach(x => x.classList.toggle('aktif', x === b));
+}));
+</script>
+{% block js %}{% endblock %}
+</body>
+</html>

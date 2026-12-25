@@ -1,0 +1,190 @@
+{
+ "aciklama": "TEST SETİ: ayarlamada KULLANILMAZ, yalnızca ölçüm içindir. 'hoca' türündeki 4 soru proje değerlendirmesinden alınmıştır; değerlendirmedeki diğer 6 soru da buraya eklenmelidir. madde=null: politikada karşılığı yok, doğru cevap 'bulamadım'.",
+ "sorular": [
+  {
+   "soru": "Çay molasından 10 dakika geç dönersem ceza var mı?",
+   "madde": 5,
+   "tur": "hoca"
+  },
+  {
+   "soru": "Rahatsızlandım, işe gidemeyeceğim, ne yapmam lazım?",
+   "madde": 12,
+   "tur": "hoca"
+  },
+  {
+   "soru": "Patron telefonumdan nerede olduğumu görebilir mi?",
+   "madde": 14,
+   "tur": "hoca"
+  },
+  {
+   "soru": "Ücretsiz izin alabilir miyim?",
+   "madde": null,
+   "tur": "hoca"
+  },
+  {
+   "soru": "Molamı ikiye bölebilir miyim?",
+   "madde": 2,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "6 saat çalışınca kaç dk dinlenme var",
+   "madde": 2,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "Ekran görüntüsü alıp sonra okutsam olur mu",
+   "madde": 3,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "kiosk ekranındaki kodu evden okutabilir miyim",
+   "madde": 3,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "kasada en az kaç kişi kalmalı",
+   "madde": 4,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "molaya çıkmak istedim sistem beklet dedi neden",
+   "madde": 4,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "molayı aşan çalışana ne yapılıyor",
+   "madde": 5,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "mola bitmeden uyarı geliyor mu",
+   "madde": 5,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "maaş gününde neden izin alamıyorum",
+   "madde": 6,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "yöneticiye sormadan izin almak mümkün mü",
+   "madde": 6,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "izin bankası nedir",
+   "madde": 7,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "fazla mesaim izin olarak birikiyor mu",
+   "madde": 7,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "kidemim 16 yil yillik izin kac gun",
+   "madde": 8,
+   "tur": "yazim_hatasi"
+  },
+  {
+   "soru": "ilk yılımı doldurmadım izin hakkım var mı",
+   "madde": 8,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "haftada 50 saat çalıştırabilirler mi",
+   "madde": 9,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "fazla mesai yüzde kaç zamlı",
+   "madde": 9,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "gece 10'da çıkıp sabah 8'de gelmem doğru mu",
+   "madde": 10,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "vardiya planı ne zaman açıklanıyor",
+   "madde": 10,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "arkadaşım benim yerime çalışabilir mi",
+   "madde": 11,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "takas için yönetici onayı gerekir mi",
+   "madde": 11,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "çocuğum hastalandı acil çıkmam lazım",
+   "madde": 12,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "doktor raporu ne zaman getirilmeli",
+   "madde": 12,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "kayıt incelemede görünüyor neden",
+   "madde": 13,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "yanlış saat yazılmış itiraz edebilir miyim",
+   "madde": 13,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "verilerim nerede kullanılıyor kvkk",
+   "madde": 14,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "yapay zeka benim iznimi reddedebilir mi",
+   "madde": 14,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "5 saat hiç mola vermeden çalıştım sorun olur mu",
+   "madde": 15,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "molasiz calisinca uyari geliyormu",
+   "madde": 15,
+   "tur": "yazim_hatasi"
+  },
+  {
+   "soru": "ikramiye ne zaman verilir",
+   "madde": null,
+   "tur": "politikada_yok"
+  },
+  {
+   "soru": "iş kıyafetimi kim karşılıyor",
+   "madde": null,
+   "tur": "politikada_yok"
+  },
+  {
+   "soru": "yemek kartı yükleniyor mu",
+   "madde": null,
+   "tur": "politikada_yok"
+  },
+  {
+   "soru": "doğum izni kaç hafta",
+   "madde": null,
+   "tur": "politikada_yok"
+  },
+  {
+   "soru": "mola odasında sigara içilir mi",
+   "madde": null,
+   "tur": "politikada_yok"
+  }
+ ]
+}

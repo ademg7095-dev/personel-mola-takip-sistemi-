@@ -1,0 +1,22 @@
+{% extends "base_calisan.html" %}
+{% block baslik %}QR kaydı{% endblock %}
+{% block ust %}<a href="{{ url_for('calisan.ana') }}">← Ana sayfa</a><h1>QR kaydı</h1><div class="alt-yazi">{{ s.ad }} şubesi</div>{% endblock %}
+{% block icerik %}
+<div id="sonuc" class="not-kutu sari">Konum alınıyor ve kayıt gönderiliyor…</div>
+{% endblock %}
+{% block js %}
+<script>
+(async function () {
+  const k = await new Promise(res => {
+    if (!navigator.geolocation) return res({});
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lon: p.coords.longitude }), () => res({}), { timeout: 4000, maximumAge: 60000 });
+  });
+  const r = await mtOkut(Object.assign({ sube: {{ sube|int }}, pencere: {{ pencere|int }}, kod: {{ kod|tojson }} }, k));
+  const el = document.getElementById('sonuc');
+  el.className = 'not-kutu ' + (r.ok ? (r.durum === 'inceleme' ? 'sari' : 'yesil') : (r.durum === 'bekle' || r.durum === 'olmaz' ? 'sari' : 'kirmizi'));
+  el.innerHTML = '';
+  const b = document.createElement('b'); b.textContent = r.ok ? (r.durum === 'inceleme' ? 'Kaydedildi, incelemeye alındı' : 'Tamam') : 'Olmadı';
+  el.appendChild(b); el.appendChild(document.createElement('br')); el.appendChild(document.createTextNode(r.mesaj));
+})();
+</script>
+{% endblock %}

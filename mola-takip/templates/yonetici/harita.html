@@ -1,0 +1,39 @@
+{% extends "base_yonetici.html" %}
+{% block baslik %}Canlı market haritası{% endblock %}
+{% block icerik %}
+<div class="ust">
+  <div><a href="{{ url_for('yonetici.ana') }}">← Ana ekran</a><h1>Canlı market haritası</h1>
+  <div class="alt-yazi">Mahalle Market · {{ aktif_sube.ad }} şubesi · personel konumları gerçek kayıtlardan, müşteriler yoğunluk tahmininden</div></div>
+  <div class="sag-arac">
+    <div class="kart sik" style="display:flex;gap:18px;align-items:center;padding:8px 14px">
+      <div><div class="alt-yazi">Yoğunluk</div><div id="h-yog" style="font-size:20px;font-weight:700">—</div></div>
+      <div><div class="alt-yazi">Müşteri (tahmini)</div><div id="h-mus" style="font-size:20px;font-weight:700">—</div></div>
+      <div><div class="alt-yazi">İçeride / molada</div><div id="h-per" style="font-size:20px;font-weight:700">—</div></div>
+    </div>
+    <div class="hiz-btn" role="group" aria-label="Müşteri yoğunluğu">
+      {% for k, ad in [('canli','Canlı'),('sakin','Sakin'),('normal','Normal'),('yogun','Yoğun')] %}<button type="button" data-mod="{{ k }}" class="{{ 'aktif' if k == 'canli' }}">{{ ad }}</button>{% endfor %}
+    </div>
+  </div>
+</div>
+<div class="lejant">
+  <span><i style="border-radius:50%;background:#15803D"></i>Molada, süre içinde</span><span><i style="border-radius:50%;background:#C2410C"></i>Son 3 dakika</span>
+  <span><i style="border-radius:50%;background:#B91C1C"></i>Süre aşıldı</span><span><i style="border-radius:50%;background:#fff;border:1px solid #94A3B8"></i>Çalışan · kalan mola hakkı</span>
+  <span><i style="border-radius:50%;background:#9CA3AF"></i>Müşteri</span>
+  <span><i style="background:#2563EB"></i>Kasa</span><span><i style="background:#7C3AED"></i>Reyon</span><span><i style="background:#B45309"></i>Depo</span>
+</div>
+<section class="kart" style="padding:8px" id="sahne-kap">
+  <div id="sahne" style="position:relative;width:1600px;height:1020px;overflow:hidden;border-radius:10px;background:#CFE6B8;transform-origin:0 0">
+    <img src="{{ url_for('static', filename='img/harita_alt.svg') }}" alt="" style="position:absolute;left:0;top:0;width:1600px;height:1020px">
+    <div id="arka" style="position:absolute;inset:0;z-index:0"></div>
+    <img src="{{ url_for('static', filename='img/harita_ust.svg') }}" alt="Market kuş bakışı planı" style="position:absolute;left:0;top:0;width:1600px;height:1020px;z-index:1;pointer-events:none">
+    <div id="on" style="position:absolute;inset:0;z-index:2"></div>
+  </div>
+</section>
+<section class="satir">
+  <div class="kart genis"><h2 id="mola-baslik">Molada</h2><div id="mola-liste"></div></div>
+  <div class="kart dar" style="display:block"><h2>Çalışıyor · kalan mola hakkı</h2><div id="calisan-liste"></div></div>
+</section>
+{% endblock %}
+{% block js %}
+<script src="{{ url_for('static', filename='js/harita.js') }}"></script>
+{% endblock %}

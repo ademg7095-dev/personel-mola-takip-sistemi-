@@ -1,0 +1,108 @@
+{% extends "base_yonetici.html" %}
+{% block baslik %}Ana ekran{% endblock %}
+{% block icerik %}
+<nav class="izgara i4" aria-label="Ana menü">
+  <a class="kutucuk" href="{{ url_for('yonetici.harita') }}"><b>Canlı market haritası</b><span>Kim nerede, kim molada</span></a>
+  <a class="kutucuk" href="{{ url_for('yonetici.vardiya') }}"><b>Vardiya planı</b><span>Haftalık plan, takas, teklif</span></a>
+  <a class="kutucuk" href="{{ url_for('yonetici.izinler') }}"><b>İzin talepleri {% if ozet.bekleyen %}<span class="rozet">{{ ozet.bekleyen }}</span>{% endif %}</b><span>{{ ozet.bekleyen }} bekliyor</span></a>
+  <a class="kutucuk" href="{{ url_for('yonetici.takvim') }}"><b>Yoğunluk takvimi</b><span>Bu hafta · ne olursa · tahmin</span></a>
+  <a class="kutucuk" href="{{ url_for('yonetici.uyarilar') }}"><b>Uyarılar {% if ozet.uyari %}<span class="rozet">{{ ozet.uyari }}</span>{% endif %}</b><span>Ajan uyarıları, itirazlar</span></a>
+  <a class="kutucuk" href="{{ url_for('yonetici.raporlar') }}"><b>Raporlar</b><span>Haftalık özet, puantaj</span></a>
+  <a class="kutucuk" href="{{ url_for('yonetici.degerlendirme') }}"><b>Değerlendirme</b><span>Sistem başarısı</span></a>
+  <a class="kutucuk mavi" href="{{ url_for('yonetici.calisan_onizleme') }}"><b>Çalışan ekranı</b><span>Telefon görünümüne geç →</span></a>
+</nav>
+
+<section class="izgara i4">
+  <div class="kart stat"><div class="e">İçeride</div><div class="d" id="s-icerde">{{ ozet.icerde }}</div><div class="n" id="s-icerde-n">Minimum {{ ozet.min_personel }} kişi</div></div>
+  <div class="kart stat"><div class="e">Molada</div><div class="d" id="s-molada">{{ ozet.molada }}</div><div class="n">Kalan mola hakları sağda</div></div>
+  <div class="kart stat"><div class="e">İzinde</div><div class="d" id="s-izinde">{{ ozet.izinde }}</div><div class="n">{{ ozet.bekleyen }} talep onay bekliyor</div></div>
+  <div class="kart stat {{ ozet.yogunluk.seviye }}" id="s-yog-kart"><div class="e">Şu anki yoğunluk</div><div class="d" id="s-yog">{{ ozet.yogunluk.seviye_ad }}</div><div class="n" id="s-yog-n">Saatte ~{{ ozet.yogunluk.musteri }} müşteri, {{ ozet.yogunluk.personel }} personel</div></div>
+</section>
+
+<div class="satir">
+  <section class="kart genis">
+    <div class="baslik-satir"><h2>Şu an kim nerede</h2><span class="alt-yazi">Canlı · 3 sn'de bir</span></div>
+    <div id="kisiler">
+    {% for p in ozet.personel if p.durum != 'vardiya_yok' %}
+      <div class="liste-satir">
+        <div class="kisi"><div class="avatar">{{ p.ad[0] }}{{ p.soyad[0] }}</div><div><b>{{ p.ad }} {{ p.soyad }}</b><small>{{ p.rol }} · {{ p.vardiya }}</small></div></div>
+        <span class="cip {{ p.durum }}">{{ DURUM_AD[p.durum] }}</span>
+      </div>
+    {% endfor %}
+    </div>
+  </section>
+  <section class="dar">
+    <div class="kart">
+      <h2>Onay bekleyen izin</h2>
+      {% for i in bekleyen[:2] %}
+        <div style="{{ 'border-top:1px solid var(--cizgi2);padding-top:14px;margin-top:14px' if not loop.first }}">
+          <div style="font-weight:600">{{ i.ad }} {{ i.soyad[0] }}. · {{ tarih_tr(i.tarih) }} {{ i.baslangic or 'tüm gün' }}{% if i.bitis %}–{{ i.bitis }}{% endif %}</div>
+          <div class="alt-yazi" style="margin-top:4px">Gerekçe: {{ i.gerekce or '—' }}</div>
+          <div class="not-kutu" style="margin-top:10px"><b>Ajan önerisi:</b> {{ i.ajan_onerisi }}</div>
+          <div class="btn-grup" style="margin-top:12px">
+            <form method="post" action="{{ url_for('yonetici.izin_karar', iid=i.id, karar='onay') }}"><button class="btn ana tam">Onayla</button></form>
+            <form method="post" action="{{ url_for('yonetici.izin_karar', iid=i.id, karar='oner') }}"><button class="btn tam">Saat öner</button></form>
+            <form method="post" action="{{ url_for('yonetici.izin_karar', iid=i.id, karar='red') }}"><button class="btn kirmizi tam">Reddet</button></form>
+          </div>
+        </div>
+      {% else %}
+        <div class="alt-yazi">Bekleyen talep yok. Rahat saatlerdeki izinler otomatik onaylanıyor.</div>
+      {% endfor %}
+      {% if bekleyen|length > 2 %}<a href="{{ url_for('yonetici.izinler') }}" style="display:block;margin-top:12px;font-size:14px">Tümünü gör ({{ bekleyen|length }}) →</a>{% endif %}
+    </div>
+    <div class="kart">
+      <h2>Uyarılar</h2>
+      {% for u in uyarilar %}
+        <div style="font-size:14px;padding:8px 0;{{ 'border-top:1px solid var(--cizgi2)' if not loop.first }};color:var(--yazi2)">
+          <span style="font-weight:600;color:{{ 'var(--kirmizi)' if u.seviye == 'inceleme' else 'var(--sari)' }}">{{ {'sure_asimi':'Süre aşımı','supheli_qr':'İnceleme','yorgunluk':'Yorgunluk','fazla_mesai':'Fazla mesai'}.get(u.tur, u.tur) }}</span> · {{ u.mesaj }}
+        </div>
+      {% else %}<div class="alt-yazi">Açık uyarı yok.</div>{% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="kart">
+  <div class="baslik-satir">
+    <h2>Bugünün yoğunluğu</h2>
+    <div class="lejant"><span><i class="r-yesil"></i>Rahat · izin otomatik</span><span><i class="r-sari"></i>Normal · yönetici bakar</span><span><i class="r-kirmizi"></i>Yoğun · izin kapalı</span></div>
+  </div>
+  <div class="yogunluk-serit">
+    {% for p in profil %}<div title="{{ p.musteri }} müşteri / {{ p.personel }} personel"><i class="r-{{ p.seviye }} {{ 'simdi' if p.saat == simdi_saat }}"></i><span>{{ '%02d'|format(p.saat) }}{{ ' · şimdi' if p.saat == simdi_saat }}</span></div>{% endfor %}
+  </div>
+</section>
+
+<details class="kart">
+  <summary>Demo ayarları</summary>
+  <p class="alt-yazi">Simülasyon saati üstteki 1x / 5x / 20x butonlarıyla hızlanır. Çalışanlar kendiliğinden gelir, molaya çıkar, izin ister. Gerçek işletmede saat "gerçek" moda alınır.</p>
+  <form method="post" action="{{ url_for('yonetici.sifirla') }}" onsubmit="return confirm('Bütün demo verisi silinip baştan oluşturulacak. Emin misin?')"><button class="btn">Demo verisini baştan oluştur</button></form>
+</details>
+{% endblock %}
+{% block js %}
+<script>
+const DURUM = {{ DURUM_AD|tojson }};
+window.addEventListener('canli', e => {
+  const d = e.detail;
+  document.getElementById('s-icerde').textContent = d.icerde;
+  document.getElementById('s-molada').textContent = d.molada;
+  document.getElementById('s-izinde').textContent = d.izinde;
+  document.getElementById('s-yog').textContent = d.yogunluk.seviye_ad;
+  document.getElementById('s-yog-n').textContent = `Saatte ~${d.yogunluk.musteri} müşteri, ${d.yogunluk.personel} personel`;
+  document.getElementById('s-yog-kart').className = 'kart stat ' + d.yogunluk.seviye;
+  const k = document.getElementById('kisiler');
+  k.innerHTML = '';
+  d.personel.filter(p => p.durum !== 'vardiya_yok').forEach(p => {
+    let ek = '', cip = p.durum, ad = DURUM[p.durum];
+    if (p.durum === 'molada') {
+      const dk = Math.floor(p.gecen_sn / 60);
+      ek = `Molada ${dk} dk / ${p.hak_dk} dk`;
+      if (p.renk === 'kirmizi') { cip = 'asim'; ad = 'Süre aşımı'; } else if (p.renk === 'turuncu') { cip = 'turuncu'; ad = 'Süre doluyor'; }
+    } else if (p.durum === 'calisiyor') { ek = (p.giris ? p.giris.slice(11, 16) + '’den beri · ' : '') + `mola hakkı ${p.mola_kalan} dk`; }
+    else if (p.durum === 'disarida') { ek = 'Vardiya ' + p.vardiya; }
+    const s = document.createElement('div'); s.className = 'liste-satir';
+    s.innerHTML = `<div class="kisi"><div class="avatar">${p.ad[0]}${p.soyad[0]}</div><div><b>${p.ad} ${p.soyad}</b><small>${p.rol} · ${p.vardiya || ''}</small></div></div>
+      <div style="display:flex;align-items:center;gap:12px"><span class="alt-yazi">${ek}</span><span class="cip ${cip}">${ad}</span></div>`;
+    k.appendChild(s);
+  });
+});
+</script>
+{% endblock %}

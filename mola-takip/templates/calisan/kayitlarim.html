@@ -1,0 +1,33 @@
+{% extends "base_calisan.html" %}
+{% block baslik %}Kayıtlarım{% endblock %}
+{% block ust %}<h1>Kayıtlarım</h1><div class="alt-yazi">Sadece senin kayıtların · hatalı bulursan itiraz et</div>{% endblock %}
+{% block icerik %}
+<div class="kart sik">
+  <div style="font-weight:600;margin-bottom:6px">Son molalar</div>
+  {% for m in molalar %}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--cizgi2);font-size:14px">
+      <span>{{ tarih_tr(m.tarih) }} · {{ m.baslangic[11:16] }}{% if m.bitis %}–{{ m.bitis[11:16] }}{% endif %}</span>
+      {% if m.bitis %}<span class="cip {{ 'asim' if m.sure > m.hak_dk else 'normal' }}" style="font-size:12px">{{ m.sure }} / {{ m.hak_dk }} dk</span>{% else %}<span class="cip molada" style="font-size:12px">Devam ediyor</span>{% endif %}
+    </div>
+  {% else %}<div class="alt-yazi">Mola kaydı yok.</div>{% endfor %}
+</div>
+<div class="kart sik">
+  <div style="font-weight:600;margin-bottom:6px">Giriş-çıkış kayıtları</div>
+  {% set TUR = {'giris':'İşe giriş','cikis':'Çıkış','mola_basla':'Molaya çıkış','mola_bitir':'Moladan dönüş'} %}
+  {% for h in hareketler %}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--cizgi2);font-size:14px">
+      <span>{{ TUR[h.tur] }} · {{ tarih_tr(h.zaman) }} {{ h.zaman[11:16] }}{% if h.notlar %}<br><span class="alt-yazi" style="font-size:12px">{{ h.notlar }}</span>{% endif %}</span>
+      <span class="cip {{ h.durum }}" style="font-size:12px">{{ {'normal':'Normal','uyari':'Uyarı','inceleme':'İnceleme','reddedildi':'Reddedildi'}[h.durum] }}</span>
+    </div>
+  {% endfor %}
+</div>
+<form method="post" class="alt-sheet form-izgara">
+  <div style="font-weight:600">Kayda itiraz et</div>
+  <select name="konu">{% for h in hareketler[:10] %}<option>{{ TUR[h.tur] }} {{ h.zaman[5:16] }}</option>{% endfor %}<option>Diğer</option></select>
+  <textarea name="mesaj" required placeholder="Ne yanlış? Örn. 'Moladan 12:30'da döndüm, kayıt 12:45 görünüyor.'"></textarea>
+  <button class="btn ana">İtirazı gönder</button>
+  {% for i in itirazlar %}<div style="font-size:13px">{{ i.konu }} · <span class="cip {{ 'beklemede' if i.durum == 'acik' else ('onaylandi' if i.durum == 'kabul' else 'reddedildi') }}" style="font-size:11px">{{ {'acik':'Yöneticide','kabul':'Kabul','red':'Red'}[i.durum] }}</span>{% if i.yanit %} · {{ i.yanit }}{% endif %}</div>{% endfor %}
+</form>
+<div class="alt-yazi" style="text-align:center">Konumun yalnızca QR okuttuğun anda kontrol edilir, sürekli takip edilmez (KVKK).</div>
+<a class="btn tam" href="{{ url_for('giris.cikis') }}">Oturumu kapat</a>
+{% endblock %}

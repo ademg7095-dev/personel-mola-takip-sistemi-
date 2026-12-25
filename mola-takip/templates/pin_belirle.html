@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr" data-tema="{{ 'koyu' if tema == 'koyu' else 'acik' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIN belirle · Mola Takip</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<link rel="icon" href="{{ url_for('static', filename='img/ikon.svg') }}">
+</head>
+<body>
+<div class="giris-kap">
+  <form class="kart form-izgara" method="post" style="max-width:420px;width:100%">
+    <h1 style="margin:0;font-size:22px">Merhaba {{ c.ad }}, PIN'ini belirle</h1>
+    <p class="alt-yazi" style="margin:0">İlk giriş kodun tek kullanımlıktı. Bundan sonra çalışan numaran (<b>{{ c.no }}</b>) ve burada belirleyeceğin PIN ile gireceksin.</p>
+    {% if hata %}<div class="not-kutu kirmizi">{{ hata }}</div>{% endif %}
+    <label class="alan">Yeni PIN (4–6 rakam)<input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required autocomplete="new-password" autofocus></label>
+    <label class="alan">Yeni PIN (tekrar)<input type="password" name="pin2" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required autocomplete="new-password"></label>
+    <p class="alt-yazi" style="margin:0">1234, 1111 gibi kolay PIN'ler ve çalışan numaran kabul edilmez.</p>
+    <button class="btn ana">Kaydet ve gir</button>
+  </form>
+</div>
+</body>
+</html>

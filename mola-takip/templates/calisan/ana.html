@@ -1,0 +1,84 @@
+{% extends "base_calisan.html" %}
+{% block baslik %}Mola Takip{% endblock %}
+{% block ust %}
+<div style="font-size:14px;color:var(--soluk)">Merhaba,</div>
+<h1 style="margin:2px 0 0">{{ c.ad }} {{ c.soyad }}</h1>
+<div class="alt-yazi">Şube: {{ s.ad }} · {{ c.rol }}</div>
+{% endblock %}
+{% block icerik %}
+{% if son_bildirim %}<a href="{{ url_for('calisan.bildirimler') }}" class="not-kutu mavi" style="text-decoration:none;display:block"><b>Yeni:</b> {{ son_bildirim.mesaj }}</a>{% endif %}
+
+<div class="kart" id="durum-kart">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <span class="alt-yazi" style="font-size:14px">Durum</span>
+    <span class="cip {{ d.durum }}" id="d-cip">{{ DURUM_AD[d.durum] }}</span>
+  </div>
+  <div class="buyuk-sayi" id="d-sayi">—</div>
+  <div class="alt-yazi" id="d-alt">
+    {% if d.vardiya %}Bugünkü vardiyan {{ d.vardiya.baslangic }}–{{ d.vardiya.bitis }}{% else %}Bugün vardiyan yok{% endif %}
+  </div>
+  <div class="cubuk gizli" id="d-cubuk" style="margin-top:10px"><i id="d-cubuk-i" style="width:0"></i></div>
+</div>
+
+<a href="{{ url_for('calisan.qr') }}" class="qr-buton" id="qr-btn">
+  <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-7"/></svg>
+  <b id="qr-yazi">QR okut</b>
+  <span>Girişteki kiosk ekranındaki kodu okut</span>
+</a>
+
+<div id="sira" class="not-kutu gizli"></div>
+
+<div class="izgara i2" style="gap:10px">
+  <div class="mini"><small>Kalan mola</small><b id="m-kalan">{{ gm.kalan }} dk</b></div>
+  <a class="mini" href="{{ url_for('calisan.izin') }}"><small>İzin bakiyesi</small><b>{{ bakiye.yillik_kalan }} gün {{ '%g'|format(bakiye.banka_saat) }} sa</b></a>
+</div>
+<div class="izgara i2" style="gap:10px">
+  <a class="mini" href="{{ url_for('calisan.izin') }}"><b style="font-size:15px">İzin al</b><small>Rahat saatte anında onay</small></a>
+  <a class="mini" href="{{ url_for('calisan.asistan') }}"><b style="font-size:15px">Asistana sor</b><small>"Yarın 2 saat izin alabilir miyim?"</small></a>
+</div>
+{% if d.vardiya and d.durum in ('disarida',) %}
+<form method="post" action="{{ url_for('calisan.acil') }}" onsubmit="return confirm('Bugün işe gelemeyeceğini yöneticine bildirelim mi? Vardiyan arkadaşlarına teklif edilecek.')">
+  <input type="hidden" name="gerekce" value="Hastalık">
+  <button class="btn tam kirmizi">Bugün gelemiyorum (hastalık / acil)</button>
+</form>
+{% endif %}
+{% endblock %}
+{% block js %}
+<script>
+const DURUM = {{ DURUM_AD|tojson }};
+let yerel = null;
+function ciz(d) {
+  const cip = document.getElementById('d-cip'), sayi = document.getElementById('d-sayi'), alt = document.getElementById('d-alt');
+  const btn = document.getElementById('qr-btn'), yazi = document.getElementById('qr-yazi'), cubuk = document.getElementById('d-cubuk');
+  cip.className = 'cip ' + d.durum; cip.textContent = DURUM[d.durum];
+  btn.className = 'qr-buton'; cubuk.classList.add('gizli');
+  document.getElementById('m-kalan').textContent = d.gm.kalan + ' dk';
+  if (d.durum === 'molada') {
+    const hak = d.hak_dk * 60, g = d.gecen_sn;
+    sayi.textContent = g > hak ? '+' + mmss(g - hak) + ' aşım' : mmss(hak - g) + ' kaldı';
+    alt.textContent = `Molada ${mmss(g)} · hakkın ${d.hak_dk} dk`;
+    cubuk.classList.remove('gizli');
+    const i = document.getElementById('d-cubuk-i');
+    i.style.width = Math.min(100, g / hak * 100) + '%';
+    i.style.background = d.renk === 'kirmizi' ? 'var(--g-kirmizi)' : d.renk === 'turuncu' ? '#F97316' : 'var(--g-yesil)';
+    if (d.renk === 'kirmizi') { cip.className = 'cip asim'; cip.textContent = 'Süre aşıldı'; btn.classList.add('kirmizi'); }
+    else if (d.renk === 'turuncu') { cip.className = 'cip turuncu'; cip.textContent = 'Süre doluyor'; btn.classList.add('turuncu'); }
+    else btn.classList.add('molada');
+    yazi.textContent = 'QR okut · Moladan dön';
+  } else if (d.durum === 'calisiyor') {
+    const g = d.giris ? (new Date('1970-01-01T' + d.saat) - new Date('1970-01-01T' + d.giris.slice(11))) / 1000 : 0;
+    sayi.textContent = Math.floor(g / 3600) + ' sa ' + Math.floor(g % 3600 / 60) + ' dk';
+    alt.textContent = (d.giris ? d.giris.slice(11, 16) + '’de giriş yaptın' : '');
+    yazi.textContent = 'QR okut · Molaya çık / Çıkış';
+  } else {
+    sayi.textContent = d.durum === 'izinde' ? 'İzinlisin' : d.durum === 'vardiya_yok' ? 'Tatil günü' : 'Henüz giriş yok';
+    yazi.textContent = 'QR okut · İşe giriş';
+  }
+  const s = document.getElementById('sira');
+  if (d.sira) { s.classList.remove('gizli'); s.className = 'not-kutu ' + (d.sira.izin ? 'yesil' : 'sari'); s.innerHTML = '<b>' + (d.sira.izin ? 'Şu an molaya çıkabilirsin.' : 'Mola sırası:') + '</b> ' + d.sira.mesaj.replace('Şu an molaya çıkabilirsin. ', ''); }
+  else s.classList.add('gizli');
+}
+async function yenile() { try { yerel = await (await fetch('/api/c/durum')).json(); ciz(yerel); } catch (e) {} }
+yenile(); setInterval(yenile, 3000);
+</script>
+{% endblock %}

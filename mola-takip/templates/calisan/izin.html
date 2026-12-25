@@ -1,0 +1,74 @@
+{% extends "base_calisan.html" %}
+{% block baslik %}İzin al{% endblock %}
+{% block ust %}<div class="alt-yazi">Bakiyen: {{ bakiye.yillik_kalan }} gün yıllık · {{ '%g'|format(bakiye.banka_saat) }} saat izin bankası</div><h1>İzin al</h1>{% endblock %}
+{% block icerik %}
+<div>
+  <div style="font-size:14px;font-weight:600;margin-bottom:8px">Gün</div>
+  <div class="gunler">
+    {% for g in gunler %}<a href="?tarih={{ g.tarih }}" class="{{ 'sec' if g.tarih == secili }} {{ 'yok' if not g.v }}"><small>{{ tarih_tr(g.tarih).split(' ')[0] }}</small><b>{{ g.tarih[8:10]|int }}</b></a>{% endfor %}
+  </div>
+</div>
+{% if v %}
+<div>
+  <div style="font-size:14px;font-weight:600;margin-bottom:8px">Saat · {{ tarih_tr(secili, True) }} · vardiyan {{ v.baslangic }}–{{ v.bitis }}</div>
+  <div class="slotlar" id="slotlar">
+    {% for sl in slotlar %}<button type="button" class="slot {{ sl.seviye }} {{ 'gecmis' if sl.gecmis }}" data-h="{{ sl.saat }}" {{ 'disabled' if sl.gecmis }} title="Sen olmadan {{ sl.personel }} kişi">{{ '%02d'|format(sl.saat) }}:00</button>{% endfor %}
+  </div>
+  <div class="lejant" style="margin-top:10px">
+    <span><i style="background:#A3E635"></i>Rahat · anında onay</span><span><i style="background:#FACC15"></i>Normal · yöneticiye</span><span><i style="background:#FB923C"></i>Yoğun · kapalı</span>
+  </div>
+  <div class="alt-yazi" style="margin-top:6px">Başlangıç ve bitiş saatini seçmek için iki kutuya dokun.</div>
+</div>
+<div id="karar" class="not-kutu">Bir saat seç; sistem hemen söylesin.</div>
+<form method="post" class="form-izgara" id="iform">
+  <input type="hidden" name="tarih" value="{{ secili }}"><input type="hidden" name="tur" value="saatlik">
+  <input type="hidden" name="baslangic" id="i-b"><input type="hidden" name="bitis" id="i-e">
+  <label class="alan">Not (isteğe bağlı)<input name="not" placeholder="Örn. doktor randevusu"></label>
+  <button class="btn ana tam" id="i-gonder" disabled style="padding:16px;font-size:16px">Saat seç</button>
+</form>
+<details class="alt-sheet">
+  <summary>Tüm gün izin (yıllık izinden)</summary>
+  <form method="post" class="form-izgara" style="margin-top:10px">
+    <input type="hidden" name="tarih" value="{{ secili }}"><input type="hidden" name="tur" value="gunluk">
+    <div class="alt-yazi">{{ tarih_tr(secili, True) }} için tüm gün izin. Günlük izinler her zaman yöneticine gider; ajan bir öneri ekler.</div>
+    <input name="not" placeholder="Gerekçe">
+    <button class="btn tam">Yöneticiye gönder</button>
+  </form>
+</details>
+{% else %}
+<div class="not-kutu">{{ tarih_tr(secili, True) }} günü vardiyan yok, izne gerek yok.</div>
+{% endif %}
+<div class="kart sik">
+  <div style="font-weight:600;margin-bottom:6px">Taleplerim</div>
+  {% for t in taleplerim %}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--cizgi2);font-size:14px">
+      <span>{{ tarih_tr(t.tarih) }} {{ t.baslangic or 'tüm gün' }}{% if t.bitis %}–{{ t.bitis }}{% endif %}<br><span class="alt-yazi" style="font-size:12px">{{ t.ajan_onerisi }}</span></span>
+      <span class="cip {{ t.durum }}" style="font-size:12px">{{ {'otomatik_onay':'Onaylandı','beklemede':'Yöneticide','onaylandi':'Onaylandı','reddedildi':'Reddedildi'}[t.durum] }}</span>
+    </div>
+  {% else %}<div class="alt-yazi">Henüz talep yok.</div>{% endfor %}
+</div>
+{% endblock %}
+{% block js %}
+<script>
+let b = null, e = null;
+const btns = [...document.querySelectorAll('.slot')];
+function iki(h) { return String(h).padStart(2, '0') + ':00'; }
+async function kontrol() {
+  btns.forEach(x => { const h = +x.dataset.h; x.classList.toggle('secili', b !== null && h >= b && h < e); });
+  if (b === null) return;
+  document.getElementById('i-b').value = iki(b); document.getElementById('i-e').value = iki(e);
+  const r = await (await fetch('/api/c/izin-kontrol', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tarih: '{{ secili }}', baslangic: iki(b), bitis: iki(e) }) })).json();
+  const k = document.getElementById('karar'), g = document.getElementById('i-gonder');
+  k.className = 'not-kutu ' + (r.karar === 'onay' ? 'yesil' : r.karar === 'yonetici' ? 'sari' : 'kirmizi');
+  k.innerHTML = '<b>' + (r.karar === 'onay' ? iki(b) + '–' + iki(e) + ' rahat saat.' : r.karar === 'yonetici' ? 'Yöneticine gidecek.' : 'Bu saatte izin alınamaz.') + '</b> ' + r.oneri;
+  g.disabled = r.karar === 'red';
+  g.textContent = r.karar === 'onay' ? `${e - b} saat izni al` : r.karar === 'yonetici' ? 'Yöneticiye gönder' : 'Başka saat seç';
+}
+btns.forEach(x => x.addEventListener('click', () => {
+  const h = +x.dataset.h;
+  if (b === null || e - b > 1 || h < b) { b = h; e = h + 1; }
+  else if (h >= b) { e = h + 1; }
+  kontrol();
+}));
+</script>
+{% endblock %}

@@ -1,0 +1,80 @@
+{
+ "aciklama": "AYAR SETİ: yalnızca 'bulamadım' eşiğini seçmek için kullanılır.",
+ "sorular": [
+  {
+   "soru": "Öğle arası ne kadar sürüyor 8 saatlik vardiyada?",
+   "madde": 2,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "QR'ı arkadaşıma okutabilir miyim?",
+   "madde": 3,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "Aynı anda iki kasiyer molaya çıkabilir mi",
+   "madde": 4,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "molam uzarsa yöneticiye haber gider mi",
+   "madde": 5,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "izin isterken hangi saatler otomatik onaylanır",
+   "madde": 6,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "fazladan çalıştığım saatleri izne çevirebilir miyim",
+   "madde": 7,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "3 yıldır çalışıyorum kaç gün yıllık iznim olur",
+   "madde": 8,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "mesai ücreti nasıl hesaplanıyor",
+   "madde": 9,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "akşam vardiyası kaçta biter",
+   "madde": 10,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "nöbetimi başkasıyla değiştirmek istiyorum",
+   "madde": 11,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "sabah ateşim çıktı gelemeyeceğim",
+   "madde": 12,
+   "tur": "gunluk_dil"
+  },
+  {
+   "soru": "kaydım reddedildi ne demek",
+   "madde": 13,
+   "tur": "dogrudan"
+  },
+  {
+   "soru": "maaşım hangi gün yatar",
+   "madde": null,
+   "tur": "politikada_yok"
+  },
+  {
+   "soru": "personel servisi var mı",
+   "madde": null,
+   "tur": "politikada_yok"
+  },
+  {
+   "soru": "şirket araba veriyor mu",
+   "madde": null,
+   "tur": "politikada_yok"
+  }
+ ]
+}
